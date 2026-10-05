@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Libbit - Add Record</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 40px auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 12px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+        }
+
+        #message {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Add New Item</h1>
+
+    <form id="itemForm">
+
+        <label>Title</label>
+        <input id="title">
+
+        <label>Media Type</label>
+        <input id="mediaType">
+
+        <label>Genre</label>
+        <input id="genre">
+
+        <label>Series</label>
+        <input id="series">
+
+        <label>Copy Count</label>
+        <input id="copyCount">
+
+        <label>Author</label>
+        <input id="author">
+
+        <label>Publication Date</label>
+        <input id="publicationDate" type="date">
+
+        <label>Rental Status</label>
+        <select id="rentalStatus">
+            <option value="">Select status</option>
+            <option value="Available">Available</option>
+            <option value="Checked Out">Checked Out</option>
+        </select>
+
+        <button type="submit">Save Record</button>
+
+    </form>
+
+    <div id="message"></div>
+
+    <script>
+        const form = document.getElementById("itemForm");
+        const message = document.getElementById("message");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const item = {
+                title: document.getElementById("title").value,
+                mediaType: document.getElementById("mediaType").value,
+                genre: document.getElementById("genre").value,
+                series: document.getElementById("series").value,
+                copyCount: Number(document.getElementById("copyCount").value),
+                author: document.getElementById("author").value,
+                publicationDate:
+                    document.getElementById("publicationDate").value,
+                rentalStatus:
+                    document.getElementById("rentalStatus").value
+            };
+
+            const response = await fetch("/api/items", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(item)
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.message;
+        });
+    </script>
+
+</body>
+</html>
