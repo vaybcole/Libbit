@@ -1,0 +1,95 @@
+
+/* Signup page layout */
+.signup-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    padding: 30px 0;
+}
+
+/* Signup form box */
+.signup-box {
+    width: 100%;
+    max-width: 420px;
+    padding: 30px;
+    border: 1px solid #888;
+    background-color: white;
+}
+
+.signup-box h1 {
+    text-align: center;
+    font-size: 26px;
+    font-weight: normal;
+    margin: 0 0 10px;
+}
+
+.signup-box p {
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* Form fields */
+.signup-form-group {
+    margin-bottom: 18px;
+}
+
+.signup-form-group label {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 7px;
+}
+
+.signup-form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #888;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+.signup-form-group input:focus {
+    outline: 1px solid #8a9e82;
+}
+
+/* Create account button */
+.signup-button {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #777;
+    background-color: #dce8d7;
+    color: black;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.signup-button:hover {
+    background-color: #c4d5bc;
+}
+
+/* Link to login */
+.signup-box .login-text {
+    margin-top: 20px;
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.login-text a {
+    color: black;
+}
+
+.login-text a:hover {
+    color: #647b5c;
+}
+
+/* Mobile styling */
+@media (max-width: 600px) {
+    .signup-box {
+        padding: 20px;
+    }
+
+    .signup-container {
+        min-height: 60vh;
+    }
+}

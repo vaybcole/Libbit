@@ -1,0 +1,227 @@
+
+/* General page styling */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px 5%;
+    font-family: Arial, sans-serif;
+    color: #222;
+    background-color: white;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #888;
+    padding-bottom: 12px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.logo a {
+    color: black;
+    text-decoration: none;
+}
+
+.login {
+    border: 1px solid #555;
+    padding: 5px 14px;
+    color: black;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+/* Navigation */
+nav {
+    display: flex;
+    justify-content: space-around;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 2px solid #888;
+}
+
+nav a {
+    padding: 7px 18px;
+    border: 1px solid #777;
+    color: black;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+nav a:first-child {
+    background-color: #dce8d7;
+}
+
+nav a:hover {
+    background-color: #dce8d7;
+}
+
+/* Search bar */
+.search-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.search-container input {
+    width: 70%;
+    max-width: 500px;
+    padding: 10px;
+    border: 1px solid #888;
+    font-size: 14px;
+}
+
+/* Book sections */
+.book-section {
+    border-bottom: 2px solid #888;
+    padding: 10px 0 18px;
+}
+
+h2 {
+    font-size: 19px;
+    font-weight: normal;
+    margin: 0 0 15px;
+}
+
+/* Four-column book layout */
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Placeholder book covers */
+.book-cover {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border: 1px solid #555;
+    position: relative;
+    background-color: white;
+    overflow: hidden;
+}
+
+.book-cover::before,
+.book-cover::after {
+    content: "";
+    position: absolute;
+    width: 141%;
+    height: 1px;
+    background-color: #777;
+    top: 50%;
+    left: -20%;
+}
+
+.book-cover::before {
+    transform: rotate(53deg);
+}
+
+.book-cover::after {
+    transform: rotate(-53deg);
+}
+
+/* Mini library */
+.mini-library {
+    padding: 15px 0;
+}
+
+.mini-books {
+    display: flex;
+    justify-content: center;
+    align-items: end;
+    gap: 12px;
+    padding: 5px 0 0;
+}
+
+.mini-book {
+    width: 35px;
+    height: 48px;
+    border: 1px solid #555;
+    position: relative;
+    background-color: #f8f8f8;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.mini-book:nth-child(even) {
+    height: 43px;
+}
+
+.mini-book::before,
+.mini-book::after {
+    content: "";
+    position: absolute;
+    width: 140%;
+    height: 1px;
+    background-color: #999;
+    top: 50%;
+    left: -20%;
+}
+
+.mini-book::before {
+    transform: rotate(55deg);
+}
+
+.mini-book::after {
+    transform: rotate(-55deg);
+}
+
+/* Shelf underneath the books */
+.shelf {
+    width: 90%;
+    height: 9px;
+    margin: 0 auto;
+    border: 1px solid #555;
+    border-radius: 2px;
+}
+
+/* Footer */
+footer {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 10px;
+    border-top: 2px solid #888;
+    padding: 15px 0;
+    font-size: 24px;
+}
+
+/* Responsive styling for smaller screens */
+@media (max-width: 600px) {
+    body {
+        padding: 10px 4%;
+    }
+
+    .book-grid {
+        gap: 10px;
+    }
+
+    nav {
+        gap: 5px;
+    }
+
+    nav a {
+        padding: 7px 9px;
+        font-size: 12px;
+    }
+
+    .mini-books {
+        gap: 7px;
+    }
+
+    .mini-book {
+        width: 28px;
+        height: 40px;
+    }
+
+    footer {
+        font-size: 18px;
+    }
+}
