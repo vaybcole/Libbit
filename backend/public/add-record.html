@@ -37,6 +37,14 @@
             margin-top: 20px;
             font-weight: bold;
         }
+
+        #message[data-success="false"] {
+            color: #b00020;
+        }
+
+        #message[data-success="true"] {
+            color: #176b2c;
+        }
     </style>
 </head>
 
@@ -46,29 +54,29 @@
 
     <form id="itemForm">
 
-        <label>Title</label>
-        <input id="title">
+        <label for="title">Title</label>
+        <input id="title" name="title" maxlength="255" required>
 
-        <label>Media Type</label>
-        <input id="mediaType">
+        <label for="mediaType">Media Type</label>
+        <input id="mediaType" name="mediaType" maxlength="50" required>
 
-        <label>Genre</label>
-        <input id="genre">
+        <label for="genre">Genre</label>
+        <input id="genre" name="genre" maxlength="50" required>
 
-        <label>Series</label>
-        <input id="series">
+        <label for="series">Series</label>
+        <input id="series" name="series" maxlength="255" required>
 
-        <label>Copy Count</label>
-        <input id="copyCount">
+        <label for="copyCount">Copy Count</label>
+        <input id="copyCount" name="copyCount" type="number" min="0" step="1" required>
 
-        <label>Author</label>
-        <input id="author">
+        <label for="author">Author</label>
+        <input id="author" name="author" maxlength="255" required>
 
-        <label>Publication Date</label>
-        <input id="publicationDate" type="date">
+        <label for="publicationDate">Publication Date</label>
+        <input id="publicationDate" name="publicationDate" type="date" required>
 
-        <label>Rental Status</label>
-        <select id="rentalStatus">
+        <label for="rentalStatus">Rental Status</label>
+        <select id="rentalStatus" name="rentalStatus" required>
             <option value="">Select status</option>
             <option value="Available">Available</option>
             <option value="Checked Out">Checked Out</option>
@@ -78,7 +86,7 @@
 
     </form>
 
-    <div id="message"></div>
+    <div id="message" role="status" aria-live="polite"></div>
 
     <script>
         const form = document.getElementById("itemForm");
@@ -86,6 +94,8 @@
 
         form.addEventListener("submit", async (event) => {
             event.preventDefault();
+            message.textContent = "Saving record...";
+            message.removeAttribute("data-success");
 
             const item = {
                 title: document.getElementById("title").value,
@@ -100,17 +110,27 @@
                     document.getElementById("rentalStatus").value
             };
 
-            const response = await fetch("/api/items", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(item)
-            });
+            try {
+                const response = await fetch("/api/items", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(item)
+                });
 
-            const result = await response.json();
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.message || "Unable to save record.");
+                }
 
-            message.textContent = result.message;
+                message.dataset.success = "true";
+                message.textContent = `${result.message} Database record ID: ${result.item.id}.`;
+                form.reset();
+            } catch (error) {
+                message.dataset.success = "false";
+                message.textContent = error.message || "Unable to reach the server.";
+            }
         });
     </script>
 

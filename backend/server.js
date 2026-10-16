@@ -1,92 +1,29 @@
-const express = require("express");
-
-import {getBooks, getBook, addBook} from './db/database.js';
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import addRecordRouter from "./add-record.js";
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT || 3000);
+const publicDirectory = fileURLToPath(new URL("./public/", import.meta.url));
+const frontendDirectory = fileURLToPath(new URL("../frontend/", import.meta.url));
 
 app.use(express.json());
-app.use(express.static("public"));
+app.use(express.static(frontendDirectory));
+app.use(express.static(publicDirectory));
 
-// Temporary catalog for the Sprint 0 prototype
-const catalog = [];
-
-// Home route
 app.get("/", (req, res) => {
-    res.send("Libbit backend is running!");
+    res.sendFile(path.join(frontendDirectory, "index.html"));
 });
 
-// Librarian adds a new catalog record
-app.post("/api/items", (req, res) => {
-    const {
-        title,
-        mediaType,
-        genre,
-        series,
-        copyCount,
-        author,
-        publicationDate,
-        rentalStatus
-    } = req.body;
+app.use("/api/items", addRecordRouter);
 
-    // Check for missing required fields
-    const missingFields = [];
-
-    if (!title) missingFields.push("title");
-    if (!mediaType) missingFields.push("media type");
-    if (!genre) missingFields.push("genre");
-    if (!series) missingFields.push("series");
-    if (copyCount === undefined || copyCount === "") {
-        missingFields.push("copy count");
-    }
-    if (!author) missingFields.push("author");
-    if (!publicationDate) missingFields.push("publication date");
-    if (!rentalStatus) missingFields.push("rental status");
-
-    if (missingFields.length > 0) {
-        return res.status(400).json({
-            success: false,
-            message: `Missing required field(s): ${missingFields.join(", ")}`
-        });
-    }
-
-    // Validate copy count
-    if (
-        typeof copyCount !== "number" ||
-        !Number.isInteger(copyCount) ||
-        copyCount < 0
-    ) {
-        return res.status(400).json({
-            success: false,
-            message: "Copy count must be a non-negative whole number."
-        });
-    }
-
-    // Create the catalog record
-    const newItem = {
-        id: catalog.length + 1,
-        title,
-        mediaType,
-        genre,
-        series,
-        copyCount,
-        author,
-        publicationDate,
-        rentalStatus
-    };
-
-    catalog.push(newItem);
-
-    return res.status(201).json({
-        success: true,
-        message: "Record added successfully.",
-        item: newItem
+app.use((error, req, res, next) => {
+    console.error(error);
+    res.status(500).json({
+        success: false,
+        message: "An error occurred while accessing the catalog."
     });
-});
-
-// View records added during this session
-app.get("/api/items", (req, res) => {
-    res.json(catalog);
 });
 
 app.listen(PORT, () => {

@@ -10,6 +10,8 @@ const pool = mysql.createPool({
     database: process.env.MYSQL_DATABASE
 }).promise();
 
+module.exports = pool;
+
 export async function getBooks() {
     const [rows] = await pool.query('SELECT * FROM book');
     return rows;
