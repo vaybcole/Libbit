@@ -35,3 +35,15 @@ export async function addBook(title, author, genre, media_type, copy_num, public
     return getBook(id);
     ;
 }
+
+export async function checkExistingImg(imageName) {
+    const [rows] = await pool.query(`
+        SELECT *
+        FROM book
+        WHERE image_name = ?`,
+        [imageName]);
+    if (rows.length > 0) {
+        return true;
+    }
+    return false;
+    }

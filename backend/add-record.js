@@ -21,7 +21,9 @@ function toItem(book) {
         copyCount: book.copy_num,
         author: book.author,
         publicationDate,
-        rentalStatus: book.is_rented ? "Checked Out" : "Available"
+        rentalStatus: book.is_rented ? "Checked Out" : "Available",
+        description: book.description,
+        imageName: book.image_name
     };
 }
 
@@ -34,7 +36,9 @@ router.post("/", async (req, res) => {
         copyCount,
         author,
         publicationDate,
-        rentalStatus
+        rentalStatus,
+        description,
+        imageName
     } = req.body;
 
     const missingFields = [];
@@ -49,6 +53,8 @@ router.post("/", async (req, res) => {
     if (!author) missingFields.push("author");
     if (!publicationDate) missingFields.push("publication date");
     if (!rentalStatus) missingFields.push("rental status");
+    if (!description) missingFields.push("description");
+    if (!imageName) missingFields.push("image name");
 
     if (missingFields.length > 0) {
         return res.status(400).json({
@@ -61,6 +67,15 @@ router.post("/", async (req, res) => {
         return res.status(400).json({
             success: false,
             message: "Rental status must be Available or Checked Out."
+        });
+    }
+
+    const existingImg = await checkExistingImg(imageName);
+
+    if (existingImg) {
+        return res.status(400).json({
+            success: false,
+            message: "Image name already exists. Please choose a different image name."
         });
     }
 
@@ -84,8 +99,8 @@ router.post("/", async (req, res) => {
         publicationDate,
         rentalStatus === "Checked Out",
         series,
-        null,
-        null
+        description,
+        imageName
     );
 
     return res.status(201).json({

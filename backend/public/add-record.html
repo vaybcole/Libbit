@@ -82,6 +82,12 @@
             <option value="Checked Out">Checked Out</option>
         </select>
 
+        <label for="description">Description</label>
+        <input id="description" name="description" maxlength="65,535">
+
+        <label for="imageName">Image Name</label>
+        <input id="imageName" name="imageName" maxlength="255" placeholder="Enter in the format 'book_title.jpg'">
+
         <button type="submit">Save Record</button>
 
     </form>
@@ -107,7 +113,9 @@
                 publicationDate:
                     document.getElementById("publicationDate").value,
                 rentalStatus:
-                    document.getElementById("rentalStatus").value
+                    document.getElementById("rentalStatus").value,
+                description: document.getElementById("description").value,
+                imageName: document.getElementById("imageName").value
             };
 
             try {
