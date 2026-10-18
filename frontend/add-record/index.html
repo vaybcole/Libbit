@@ -2,95 +2,100 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Libbit - Add Record</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Record - Libbit</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 40px auto;
-        }
+    <!-- Main homepage styles -->
+    <link rel="stylesheet" href="../styles.css">
 
-        h1 {
-            text-align: center;
-        }
+    <!-- Add Record page styles -->
+    <link rel="stylesheet" href="styles.css">
 
-        label {
-            display: block;
-            margin-top: 12px;
-        }
-
-        input,
-        select {
-            width: 100%;
-            padding: 8px;
-            margin-top: 4px;
-            box-sizing: border-box;
-        }
-
-        button {
-            margin-top: 20px;
-            padding: 10px 20px;
-        }
-
-        #message {
-            margin-top: 20px;
-            font-weight: bold;
-        }
-
-        #message[data-success="false"] {
-            color: #b00020;
-        }
-
-        #message[data-success="true"] {
-            color: #176b2c;
-        }
-    </style>
 </head>
 
 <body>
 
-    <h1>Add New Item</h1>
+    <header>
+        <img src="" alt="Libbit Frog Logo">
 
-    <form id="itemForm">
+        <a href="index.html" class="login">Login</a>
+    </header>
 
-        <label for="title">Title</label>
-        <input id="title" name="title" maxlength="255" required>
+    
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="../catalog/Patron_index.html">Catalog</a>
+        <a href="../mini-library/index.html">Mini Library</a>
+    </nav>
 
-        <label for="mediaType">Media Type</label>
-        <input id="mediaType" name="mediaType" maxlength="50" required>
+    <main class="add-container">
 
-        <label for="genre">Genre</label>
-        <input id="genre" name="genre" maxlength="50" required>
+        <section class="add-box">
+            <h1>Add New Item</h1>
 
-        <label for="series">Series</label>
-        <input id="series" name="series" maxlength="255" required>
+            <form action="#" method="post">
+                
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input id="title" name="title" maxlength="255" required>
+                </div>
 
-        <label for="copyCount">Copy Count</label>
-        <input id="copyCount" name="copyCount" type="number" min="0" step="1" required>
+                <div class="form-group">
+                    <label for="mediaType">Media Type</label>
+                    <input id="mediaType" name="mediaType" maxlength="50" required>
+                </div>
 
-        <label for="author">Author</label>
-        <input id="author" name="author" maxlength="255" required>
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <input id="genre" name="genre" maxlength="50" required>
+                </div>
 
-        <label for="publicationDate">Publication Date</label>
-        <input id="publicationDate" name="publicationDate" type="date" required>
+                <div class="form-group">
+                    <label for="series">Series</label>
+                    <input id="series" name="series" maxlength="255" required>
+                </div>
 
-        <label for="rentalStatus">Rental Status</label>
-        <select id="rentalStatus" name="rentalStatus" required>
-            <option value="">Select status</option>
-            <option value="Available">Available</option>
-            <option value="Checked Out">Checked Out</option>
-        </select>
+                <div class="form-group">
+                    <label for="copyCount">Copy Count</label>
+                    <input id="copyCount" name="copyCount" type="number" min="0" step="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="author">Author</label>
+                    <input id="author" name="author" maxlength="255" required>
+                </div>
 
-        <label for="description">Description</label>
-        <input id="description" name="description" maxlength="65,535">
+                <div class="form-group">
+                    <label for="publicationDate">Publication Date</label>
+                    <input id="publicationDate" name="publicationDate" type="date" required>
+                </div>
 
-        <label for="imageName">Image Name</label>
-        <input id="imageName" name="imageName" maxlength="255" placeholder="Enter in the format 'book_title.jpg'">
+                <div class="form-group">
+                    <label for="rentalStatus">Rental Status</label>
+                    <select id="rentalStatus" name="rentalStatus" required>
+                        <option value="">Select status</option>
+                        <option value="Available">Available</option>
+                        <option value="Checked Out">Checked Out</option>
+                    </select>
+                </div>
+          
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input id="description" name="description" maxlength="65,535">
+                </div>
 
-        <button type="submit">Save Record</button>
+                <div class="form-group">
+                    <label for="imageName">Image Name</label>
+                    <input id="imageName" name="imageName" maxlength="255" placeholder="Enter in the format 'book_title.jpg'">
+                </div>
 
-    </form>
+                <button type="submit" class="save-button">Save Record</button>
+
+            </form>
+
+        </section>
+
+    </main>
 
     <div id="message" role="status" aria-live="polite"></div>
 
@@ -142,5 +147,8 @@
         });
     </script>
 
+    <footer>
+
+    </footer>
 </body>
 </html>
