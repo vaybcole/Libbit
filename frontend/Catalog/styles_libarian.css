@@ -1,0 +1,251 @@
+
+
+/* Catalog page */
+.catalog-container {
+    width: 100%;
+    padding: 12px 0;
+}
+
+/* Search and filters */
+.catalog-toolbar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.catalog-toolbar input {
+    width: 65%;
+    max-width: 450px;
+    min-width: 0;
+    padding: 7px;
+    border: 1px solid #888;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.catalog-toolbar select {
+    max-width: 100px;
+    padding: 7px 5px;
+    border: 1px solid #888;
+    background-color: white;
+    font-size: 12px;
+}
+
+/* Results heading */
+.catalog-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.catalog-heading h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: normal;
+}
+
+/* Add Record and Edit Record buttons */
+.record-button {
+    display: inline-block;
+    padding: 5px 8px;
+    border: 1px solid #555;
+    background-color: white;
+    color: black;
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.record-button:hover {
+    background-color: #dce8d7;
+}
+
+/* Book list */
+.catalog-results {
+    width: 100%;
+}
+
+.catalog-book {
+    display: grid;
+    grid-template-columns: 48px minmax(75px, 1fr)
+                           minmax(90px, 1.4fr) 90px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-bottom: 2px solid #888;
+}
+
+/* Book cover placeholder */
+.catalog-cover {
+    width: 40px;
+    height: 58px;
+    border: 1px solid #555;
+    position: relative;
+    overflow: hidden;
+}
+
+.catalog-cover::before,
+.catalog-cover::after {
+    content: "";
+    position: absolute;
+    width: 145%;
+    height: 1px;
+    top: 50%;
+    left: -22%;
+    background-color: #777;
+}
+
+.catalog-cover::before {
+    transform: rotate(55deg);
+}
+
+.catalog-cover::after {
+    transform: rotate(-55deg);
+}
+
+/* Actual cover image, if available */
+.real-book-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: relative;
+    z-index: 1;
+}
+
+/* Book title, author, and genre */
+.book-information h2 {
+    margin: 0 0 3px;
+    font-size: 13px;
+    font-weight: normal;
+}
+
+.book-information p {
+    margin: 2px 0;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* Description */
+.book-description h3 {
+    margin: 0 0 5px;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.book-description p {
+    margin: 0;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Availability and edit button */
+.book-availability {
+    font-size: 11px;
+}
+
+.book-availability p {
+    margin: 5px 0 10px;
+}
+
+.status {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 3px;
+    border-radius: 50%;
+}
+
+.available {
+    background-color: #65b96a;
+}
+
+.unavailable {
+    background-color: #f06464;
+}
+
+.status-text {
+    display: none;
+}
+
+/* Edit Record button */
+.book-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.edit-button {
+    padding: 5px 6px;
+    border: 1px solid #555;
+    background-color: white;
+    color: black;
+    text-align: center;
+    text-decoration: none;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.edit-button:hover {
+    background-color: #dce8d7;
+}
+
+/* More results */
+.more-results {
+    margin: 0;
+    padding: 5px 10px;
+    border-bottom: 1px solid #888;
+    font-size: 13px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .catalog-book {
+        grid-template-columns: 42px minmax(65px, 1fr)
+                               minmax(70px, 1.2fr) 75px;
+        gap: 7px;
+        padding: 10px 4px;
+    }
+
+    .catalog-cover {
+        width: 36px;
+        height: 52px;
+    }
+
+    .book-information h2 {
+        font-size: 12px;
+    }
+
+    .book-information p,
+    .book-description p {
+        font-size: 9px;
+    }
+
+    .book-description h3 {
+        font-size: 10px;
+    }
+
+    .book-availability {
+        font-size: 10px;
+    }
+
+    .edit-button {
+        font-size: 10px;
+        padding: 4px;
+    }
+
+    .catalog-toolbar {
+        gap: 5px;
+    }
+
+    .catalog-toolbar input {
+        width: 70%;
+    }
+
+    .catalog-toolbar select {
+        max-width: 85px;
+    }
+}

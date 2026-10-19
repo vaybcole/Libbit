@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalog - Librarian View</title>
+
+    <!-- Shared homepage styles -->
+    <link rel="stylesheet" href="../styles.css">
+
+    <!-- Catalog page styles -->
+    <link rel="stylesheet" href="styles_libarian.css">
+
+    <!-- JavaScript for loading books from the database -->
+    <script src="librarian.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <a href="../index.html">LOGO</a>
+        </div>
+
+        <a href="../Login/index.html" class="login">Login</a>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="Patron_index.html">Catalog</a>
+        <a href="../Mini-Library/index.html">Mini Library</a>
+    </nav>
+
+    <!-- Catalog -->
+    <main class="catalog-container">
+
+        <!-- Search and Filters -->
+        <div class="catalog-toolbar">
+            <input
+                type="search"
+                id="book-search"
+                placeholder="Search for a title..."
+                aria-label="Search books"
+            >
+
+            <select id="book-filter" aria-label="Filter books">
+                <option value="all">Filters</option>
+                <option value="available">Available</option>
+                <option value="unavailable">Unavailable</option>
+                <option value="title">Title A-Z</option>
+            </select>
+        </div>
+
+        <!-- Results heading and Add Record button -->
+        <div class="catalog-heading">
+            <h1>RESULTS</h1>
+
+            <a href="../add-record/index.html" class="record-button">
+                Add Record
+            </a>
+        </div>
+
+        <!-- Book records loaded from the database -->
+        <section class="catalog-results" id="catalog-results">
+            <p>Loading books...</p>
+        </section>
+
+        <!-- More results indicator -->
+        <p class="more-results">. . . etc.</p>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        
+    </footer>
+
+</body>
+</html>
