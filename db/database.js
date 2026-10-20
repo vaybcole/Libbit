@@ -45,3 +45,23 @@ export async function checkExistingImg(imageName) {
     }
     return false;
     }
+
+export async function createPatron(firstName, lastName, email, username, passwordHash) {
+    const [result] = await pool.query(
+        `INSERT INTO patron
+         (first_name, last_name, email, username, password_hash)
+         VALUES (?, ?, ?, ?, ?)`,
+        [firstName, lastName, email, username, passwordHash]
+    );
+
+    return result.insertId;
+}
+
+export async function getPatronByEmail(email) {
+    const [rows] = await pool.query(
+        "SELECT * FROM patron WHERE email = ?",
+        [email]
+    );
+
+    return rows[0];
+}
