@@ -1,4 +1,6 @@
 import express from "express";
+import session from "express-session";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import addRecordRouter from "./add-record.js";
@@ -7,11 +9,28 @@ import loginRouter from "./login.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+const sessionSecret = process.env.SESSION_SECRET ||
+    randomBytes(32).toString("hex");
 const publicDirectory = fileURLToPath(new URL("./public/", import.meta.url));
 const frontendDirectory = fileURLToPath(new URL("../frontend/", import.meta.url));
 
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET must be set in production.");
+}
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(session({
+    name: "libbit.sid",
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production"
+    }
+}));
 app.use(express.static(frontendDirectory));
 app.use(express.static(publicDirectory));
 

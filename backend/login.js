@@ -6,6 +6,15 @@ import { getPatronByEmail } from "../db/database.js";
 const router = express.Router();
 const scryptAsync = promisify(scrypt);
 
+router.get("/session", (req, res) => {
+    const user = req.session.user;
+
+    res.json({
+        authenticated: Boolean(user),
+        user: user || null
+    });
+});
+
 router.post("/", async (req, res, next) => {
     try {
         const { email, password } = req.body;
@@ -51,12 +60,53 @@ router.post("/", async (req, res, next) => {
             );
         }
 
-        return res.status(200).send(
-            `Login successful! Welcome, ${patron.first_name}!`
-        );
+        await new Promise((resolve, reject) => {
+            req.session.regenerate((error) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+
+                resolve();
+            });
+        });
+
+        req.session.user = {
+            id: patron.patron_id,
+            firstName: patron.first_name,
+            username: patron.username
+        };
+
+        await new Promise((resolve, reject) => {
+            req.session.save((error) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
+
+                resolve();
+            });
+        });
+
+        return res.status(200).json({
+            success: true,
+            user: req.session.user
+        });
     } catch (error) {
         next(error);
     }
+});
+
+router.post("/logout", (req, res, next) => {
+    req.session.destroy((error) => {
+        if (error) {
+            next(error);
+            return;
+        }
+
+        res.clearCookie("libbit.sid", { httpOnly: true, sameSite: "lax" });
+        res.sendStatus(204);
+    });
 });
 
 export default router;

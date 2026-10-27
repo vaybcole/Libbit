@@ -33,11 +33,5 @@ CREATE TABLE book (
     image_name VARCHAR(255)
 );
 
-INSERT INTO patron (first_name, last_name, email, username, password_hash) VALUES
-('Benjamin', 'Smith', 'benjamin.smith@example.com', 'benjaminsmith', 'hashed_password_234');
-
-INSERT INTO librarian (first_name, last_name, email, username, password_hash) VALUES
-('Vayda', 'Cole', 'vayda.cole@example.com', 'vaydacole', 'hashed_password_123');
-
 INSERT INTO book (title, author, genre, media_type, publication_date, is_rented, copy_num, series, description, image_name) VALUES
 ('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', FALSE, 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg');

@@ -1,0 +1,97 @@
+async function updateLoginControl() {
+    const loginControl = document.querySelector("header .login");
+
+    if (!loginControl) {
+        return;
+    }
+
+    const response = await fetch("/api/login/session");
+
+    if (!response.ok) {
+        throw new Error("Unable to check the login session.");
+    }
+
+    const session = await response.json();
+
+    if (!session.authenticated) {
+        return;
+    }
+
+    loginControl.textContent = `Log out${session.user?.username
+        ? ` (${session.user.username})`
+        : ""}`;
+    loginControl.href = "#logout";
+    loginControl.setAttribute("aria-label", "Log out");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    updateLoginControl().catch((error) => {
+        console.error(error);
+    });
+
+    document.querySelector("header .login")?.addEventListener(
+        "click",
+        async (event) => {
+            if (event.currentTarget.getAttribute("href") !== "#logout") {
+                return;
+            }
+
+            event.preventDefault();
+            try {
+                const response = await fetch("/api/login/logout", {
+                    method: "POST"
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unable to log out.");
+                }
+
+                window.location.reload();
+            } catch (error) {
+                console.error(error);
+                window.alert(error.message || "Unable to log out.");
+            }
+        }
+    );
+
+    const loginForm = document.querySelector('form[action="/api/login"]');
+
+    loginForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        let status = loginForm.querySelector("[data-login-status]");
+        if (!status) {
+            status = document.createElement("p");
+            status.dataset.loginStatus = "true";
+            status.setAttribute("role", "status");
+            loginForm.append(status);
+        }
+
+        status.textContent = "Logging in...";
+
+        try {
+            const response = await fetch(loginForm.action, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams(new FormData(loginForm))
+            });
+            const contentType = response.headers.get("content-type") || "";
+            const result = contentType.includes("application/json")
+                ? await response.json()
+                : { message: await response.text() };
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to log in.");
+            }
+
+            status.textContent =
+                `Login successful! Welcome, ${result.user.firstName}.`;
+            await updateLoginControl();
+        } catch (error) {
+            status.textContent = error.message ||
+                "Unable to reach the server.";
+        }
+    });
+});
