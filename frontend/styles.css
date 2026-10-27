@@ -68,15 +68,42 @@ nav a:hover {
 .search-container {
     display: flex;
     justify-content: center;
+    align-items: center;
+    gap: 8px;
     margin: 20px 0;
 }
 
 .search-container input {
-    width: 70%;
+    width: 60%;
     max-width: 500px;
+    min-width: 0;
     padding: 10px;
     border: 1px solid #888;
     font-size: 14px;
+}
+
+.search-container button {
+    padding: 10px 14px;
+    border: 1px solid #555;
+    background-color: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.search-container button:hover {
+    background-color: #dce8d7;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 /* Book sections */

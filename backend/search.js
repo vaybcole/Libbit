@@ -1,0 +1,131 @@
+const searchInput = document.getElementById("book-search");
+const filterSelect = document.getElementById("book-filter");
+const results = document.getElementById("catalog-results");
+const searchParams = new URLSearchParams(window.location.search);
+let books = [];
+
+searchInput.value = searchParams.get("q") || "";
+
+function createTextElement(tagName, className, text) {
+    const element = document.createElement(tagName);
+    element.className = className;
+    element.textContent = text || "";
+    return element;
+}
+
+function renderBooks() {
+    const query = searchInput.value.trim().toLowerCase();
+    const availability = filterSelect.value;
+    let matchingBooks = books.filter((book) => {
+        const searchableText = [
+            book.title,
+            book.author,
+            book.genre,
+            book.series,
+            book.mediaType,
+            book.description
+        ].filter(Boolean).join(" ").toLowerCase();
+        const matchesQuery = searchableText.includes(query);
+        const matchesAvailability =
+            availability === "all" ||
+            availability === "title" ||
+            (availability === "available" &&
+                book.rentalStatus === "Available") ||
+            (availability === "unavailable" &&
+                book.rentalStatus === "Checked Out");
+
+        return matchesQuery && matchesAvailability;
+    });
+
+    if (availability === "title") {
+        matchingBooks.sort((first, second) =>
+            first.title.localeCompare(second.title)
+        );
+    }
+
+    results.replaceChildren();
+
+    if (matchingBooks.length === 0) {
+        results.append(createTextElement("p", "", "No matching books found."));
+        return;
+    }
+
+    for (const book of matchingBooks) {
+        const row = document.createElement("article");
+        row.className = "catalog-book";
+
+        const cover = document.createElement("div");
+        cover.className = "catalog-cover";
+        if (book.imageName) {
+            const image = document.createElement("img");
+            image.className = "real-book-cover";
+            image.src = `/images/${encodeURIComponent(book.imageName)}`;
+            image.alt = `Cover of ${book.title}`;
+            image.addEventListener("error", () => image.remove(), {
+                once: true
+            });
+            cover.append(image);
+        }
+
+        const information = document.createElement("div");
+        information.className = "book-information";
+        information.append(
+            createTextElement("h2", "", book.title),
+            createTextElement("p", "", `Author: ${book.author}`),
+            createTextElement("p", "", `Genre: ${book.genre || "Not specified"}`),
+            createTextElement("p", "", `Media: ${book.mediaType}`)
+        );
+
+        const description = document.createElement("div");
+        description.className = "book-description";
+        description.append(
+            createTextElement("h3", "", "Description"),
+            createTextElement(
+                "p",
+                "",
+                book.description || "No description available."
+            )
+        );
+
+        const availabilityInfo = document.createElement("div");
+        availabilityInfo.className = "book-availability";
+        const isAvailable = book.rentalStatus === "Available";
+        availabilityInfo.append(
+            createTextElement("p", "", book.rentalStatus),
+            createTextElement(
+                "span",
+                `status ${isAvailable ? "available" : "unavailable"}`,
+                ""
+            )
+        );
+
+        row.append(cover, information, description, availabilityInfo);
+        results.append(row);
+    }
+}
+
+searchInput.addEventListener("input", renderBooks);
+filterSelect.addEventListener("change", renderBooks);
+
+fetch("/api/items")
+    .then((response) => {
+        if (!response.ok) {
+            throw new Error("Unable to load catalog books.");
+        }
+
+        return response.json();
+    })
+    .then((items) => {
+        books = items;
+        renderBooks();
+    })
+    .catch((error) => {
+        console.error(error);
+        results.replaceChildren(
+            createTextElement(
+                "p",
+                "",
+                "Unable to load books. Please try again later."
+            )
+        );
+    });

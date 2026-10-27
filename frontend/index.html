@@ -6,7 +6,7 @@
 	<title>Libbit</title>
 
 	<link rel="stylesheet" href="styles.css">
-	<script src="/auth.js" defer></script>
+	<script src="/backend/auth.js" defer></script>
 </head>    
 
 <body>
@@ -23,9 +23,18 @@
 		<a href="mini-library/index.html">Mini Library</a>
 	</nav>
 
-	<div class="search-container">
-        <input type="search" placeholder="Search for a title...">
-    </div>
+	<form class="search-container" action="catalog/Librarian_index.html" method="get">
+        <label class="visually-hidden" for="home-search">Search the catalog</label>
+        <input
+            type="search"
+            id="home-search"
+            name="q"
+            placeholder="Search for a title..."
+            aria-label="Search the catalog"
+            required
+        >
+        <button type="submit">Search</button>
+    </form>
 
 	<section class="book-section">
         <h2>Popular Titles:</h2>

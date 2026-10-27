@@ -11,6 +11,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const sessionSecret = process.env.SESSION_SECRET ||
     randomBytes(32).toString("hex");
+const backendDirectory = fileURLToPath(new URL("./", import.meta.url));
 const publicDirectory = fileURLToPath(new URL("./public/", import.meta.url));
 const frontendDirectory = fileURLToPath(new URL("../frontend/", import.meta.url));
 
@@ -31,6 +32,12 @@ app.use(session({
         secure: process.env.NODE_ENV === "production"
     }
 }));
+app.get("/backend/auth.js", (req, res, next) => {
+    res.sendFile(path.join(backendDirectory, "auth.js"), next);
+});
+app.get("/backend/search.js", (req, res, next) => {
+    res.sendFile(path.join(backendDirectory, "search.js"), next);
+});
 app.use(express.static(frontendDirectory));
 app.use(express.static(publicDirectory));
 

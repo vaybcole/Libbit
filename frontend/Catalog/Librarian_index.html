@@ -11,10 +11,10 @@
 
     <!-- Catalog page styles -->
     <link rel="stylesheet" href="styles_libarian.css">
-    <script src="/auth.js" defer></script>
+    <script src="/backend/auth.js" defer></script>
 
     <!-- JavaScript for loading books from the database -->
-    <script src="librarian.js" defer></script>
+    <script src="/backend/search.js" defer></script>
 </head>
 
 <body>
@@ -43,6 +43,7 @@
             <input
                 type="search"
                 id="book-search"
+                name="q"
                 placeholder="Search for a title..."
                 aria-label="Search books"
             >
@@ -70,8 +71,6 @@
         </section>
 
         <!-- More results indicator -->
-        <p class="more-results">. . . etc.</p>
-
     </main>
 
     <!-- Footer -->
