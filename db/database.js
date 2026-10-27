@@ -35,6 +35,15 @@ export async function addBook(title, author, genre, media_type, copy_num, public
     ;
 }
 
+export async function getPatronByEmail(email) {
+    const [rows] = await pool.query(
+        "SELECT * FROM patron WHERE email = ?",
+        [email]
+    );
+
+    return rows[0];
+}
+
 export async function checkExistingImg(imageName) {
     const [rows] = await pool.query(`
         SELECT *
