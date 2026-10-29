@@ -65,6 +65,7 @@ header {
     object-fit: contain;
 }
 
+
 /* Header */
 header {
     display: flex;
@@ -278,12 +279,18 @@ h2 {
 /* Footer */
 footer {
     display: flex;
-    justify-content: space-around;
+    justify-content: center;
     align-items: center;
-    gap: 10px;
-    border-top: 2px solid #888;
+    width: 100%;
     padding: 15px 0;
-    font-size: 24px;
+    margin-top: 0;
+    background-color: white;
+}
+
+/* Jumping frog image */
+.footer-frog {
+    object-fit: contain;
+    display: block;
 }
 
 /* Responsive styling for smaller screens */
