@@ -21,6 +21,18 @@ header {
     padding-bottom: 12px;
 }
 
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    border-bottom: 2px solid #888;
+    padding-bottom: 12px;
+    min-height: 55px;
+}
+
 .logo {
     font-size: 28px;
     font-weight: bold;
@@ -31,6 +43,59 @@ header {
     text-decoration: none;
 }
 
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    min-height: 60px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #888;
+}
+
+/* Logo image on the left */
+.logo {
+    display: flex;
+    align-items: center;
+}
+
+.logo img {
+    object-fit: contain;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    min-height: 200px;
+    padding: 10px 0;
+    border-bottom: 2px solid #888;
+}
+
+/* Logo on the left */
+.logo img {
+    width: 200px;
+    height: auto;
+    display: block;
+}
+
+/* Frog exactly in the center */
+.frog-logo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-60%, -50%);
+    width: 200px;
+    height: auto;
+    display: block;
+}
+
+/* Login on the right */
 .login {
     border: 1px solid #555;
     padding: 5px 14px;
@@ -38,6 +103,7 @@ header {
     text-decoration: none;
     font-size: 13px;
 }
+
 
 /* Navigation */
 nav {
