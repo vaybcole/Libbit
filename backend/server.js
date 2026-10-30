@@ -19,6 +19,27 @@ if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET must be set in production.");
 }
 
+function catalogRedirect(req, res, next) {
+    const isLibrarian = req.session.account?.role === "librarian";
+    const expectedPage = isLibrarian
+        ? "Librarian_index.html"
+        : "Patron_index.html";
+    const requestedPage = req.path.endsWith("/Librarian_index.html")
+        ? "Librarian_index.html"
+        : "Patron_index.html";
+
+    if (requestedPage === expectedPage) {
+        next();
+        return;
+    }
+
+    const queryIndex = req.originalUrl.indexOf("?");
+    const query = queryIndex === -1
+        ? ""
+        : req.originalUrl.slice(queryIndex);
+    res.redirect(302, `/catalog/${expectedPage}${query}`);
+}
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(session({
@@ -38,6 +59,21 @@ app.get("/backend/auth.js", (req, res, next) => {
 app.get("/backend/search.js", (req, res, next) => {
     res.sendFile(path.join(backendDirectory, "search.js"), next);
 });
+app.get("/catalog", (req, res) => {
+    const catalogPage = req.session.account?.role === "librarian"
+        ? "Librarian_index.html"
+        : "Patron_index.html";
+    const queryIndex = req.originalUrl.indexOf("?");
+    const query = queryIndex === -1
+        ? ""
+        : req.originalUrl.slice(queryIndex);
+
+    res.redirect(302, `/catalog/${catalogPage}${query}`);
+});
+app.get(
+    ["/catalog/Patron_index.html", "/catalog/Librarian_index.html"],
+    catalogRedirect
+);
 app.use(express.static(frontendDirectory));
 app.use(express.static(publicDirectory));
 

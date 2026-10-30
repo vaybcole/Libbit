@@ -1,7 +1,7 @@
 import express from "express";
 import { scrypt, randomBytes, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { createPatron } from "../db/database.js";
+import { createAccount } from "../db/database.js";
 
 const router = express.Router();
 const scryptAsync = promisify(scrypt);
@@ -47,16 +47,17 @@ router.post("/", async (req, res, next) => {
         const derivedKey = await scryptAsync(password, salt, 64);
         const passwordHash = `${salt}:${derivedKey.toString("hex")}`;
 
-        const patronId = await createPatron(
+        const accountId = await createAccount(
             firstName,
             lastName,
             email.trim(),
             username.trim(),
-            passwordHash
+            passwordHash,
+            "patron"
         );
 
         return res.status(201).send(
-            `Patron account created successfully! Account ID: ${patronId}`
+            `Patron account created successfully! Account ID: ${accountId}`
         );
     } catch (error) {
         if (error.code === "ER_DUP_ENTRY") {

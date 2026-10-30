@@ -39,7 +39,8 @@
     margin-bottom: 7px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
     width: 100%;
     padding: 10px;
     border: 1px solid #888;
@@ -47,7 +48,8 @@
     font-family: Arial, sans-serif;
 }
 
-.form-group input:focus {
+.form-group input:focus,
+.form-group select:focus {
     outline: 1px solid #8a9e82;
 }
 

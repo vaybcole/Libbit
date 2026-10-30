@@ -1,23 +1,24 @@
 import express from "express";
 import { scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
-import { getPatronByEmail } from "../db/database.js";
+import { getAccountForLogin } from "../db/database.js";
 
 const router = express.Router();
 const scryptAsync = promisify(scrypt);
 
 router.get("/session", (req, res) => {
-    const user = req.session.user;
+    const account = req.session.account;
 
     res.json({
-        authenticated: Boolean(user),
-        user: user || null
+        authenticated: Boolean(account),
+        account: account || null
     });
 });
 
 router.post("/", async (req, res, next) => {
     try {
         const { email, password } = req.body;
+        const accountRole = req.body.accountRole || "patron";
 
         if (!email || !password) {
             return res.status(400).send(
@@ -25,9 +26,15 @@ router.post("/", async (req, res, next) => {
             );
         }
 
-        const patron = await getPatronByEmail(email.trim());
+        if (!["patron", "librarian"].includes(accountRole)) {
+            return res.status(400).send(
+                "Please choose a valid account type."
+            );
+        }
 
-        if (!patron) {
+        const account = await getAccountForLogin(email.trim());
+
+        if (!account || account.account_role !== accountRole) {
             return res.status(401).send(
                 "Invalid email or password."
             );
@@ -35,7 +42,7 @@ router.post("/", async (req, res, next) => {
 
         // Signup stores passwords as salt:hash.
         const [salt, storedHash] =
-            patron.password_hash.split(":");
+            account.password_hash.split(":");
 
         if (!salt || !storedHash) {
             return res.status(401).send(
@@ -71,10 +78,11 @@ router.post("/", async (req, res, next) => {
             });
         });
 
-        req.session.user = {
-            id: patron.patron_id,
-            firstName: patron.first_name,
-            username: patron.username
+        req.session.account = {
+            id: account.account_id,
+            firstName: account.first_name,
+            username: account.username,
+            role: account.account_role
         };
 
         await new Promise((resolve, reject) => {
@@ -90,7 +98,7 @@ router.post("/", async (req, res, next) => {
 
         return res.status(200).json({
             success: true,
-            user: req.session.user
+            account: req.session.account
         });
     } catch (error) {
         next(error);

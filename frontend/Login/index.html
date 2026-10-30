@@ -29,7 +29,7 @@
     
     <nav>
         <a href="../index.html">Home</a>
-        <a href="../catalog/Librarian_index.html">Catalog</a>
+        <a href="/catalog">Catalog</a>
         <a href="../mini-library/index.html">Mini Library</a>
     </nav>
 
@@ -50,6 +50,14 @@
                         name="email"
                         placeholder="Enter your email"
                         required>
+                </div>
+
+                <div class="form-group">
+                    <label for="account-role">Log in as</label>
+                    <select id="account-role" name="accountRole" required>
+                        <option value="patron">Patron</option>
+                        <option value="librarian">Librarian</option>
+                    </select>
                 </div>
 
                 <div class="form-group">

@@ -17,8 +17,8 @@ async function updateLoginControl() {
         return;
     }
 
-    loginControl.textContent = `Log out${session.user?.username
-        ? ` (${session.user.username})`
+    loginControl.textContent = `Log out${session.account?.username
+        ? ` (${session.account.username})`
         : ""}`;
     loginControl.href = "#logout";
     loginControl.setAttribute("aria-label", "Log out");
@@ -87,8 +87,9 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             status.textContent =
-                `Login successful! Welcome, ${result.user.firstName}.`;
+                `Login successful! Welcome, ${result.account.firstName}.`;
             await updateLoginControl();
+            window.location.assign("/catalog");
         } catch (error) {
             status.textContent = error.message ||
                 "Unable to reach the server.";

@@ -35,15 +35,6 @@ export async function addBook(title, author, genre, media_type, copy_num, public
     ;
 }
 
-export async function getPatronByEmail(email) {
-    const [rows] = await pool.query(
-        "SELECT * FROM patron WHERE email = ?",
-        [email]
-    );
-
-    return rows[0];
-}
-
 export async function checkExistingImg(imageName) {
     const [rows] = await pool.query(`
         SELECT *
@@ -56,62 +47,30 @@ export async function checkExistingImg(imageName) {
     return false;
     }
 
-export async function createPatron(firstName, lastName, email, username, passwordHash) {
-    const connection = await pool.getConnection();
-    try {
-        await connection.beginTransaction();
-        const [accountResult] = await connection.query(
-            `INSERT INTO accounts (email, username, password_hash, account_type)
-             VALUES (?, ?, ?, 'patron')`,
-            [email, username, passwordHash]
-        );
-        await connection.query(
-            `INSERT INTO patron (account_id, first_name, last_name)
-             VALUES (?, ?, ?)`,
-            [accountResult.insertId, firstName, lastName]
-        );
-        await connection.commit();
-        return accountResult.insertId;
-    } catch (error) {
-        await connection.rollback();
-        throw error;
-    } finally {
-        connection.release();
-    }
-}
+export async function createAccount(
+    firstName,
+    lastName,
+    email,
+    username,
+    passwordHash,
+    accountRole = "patron"
+) {
+    const [result] = await pool.query(
+        `INSERT INTO account
+            (first_name, last_name, email, username, password_hash, account_role)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [firstName, lastName, email, username, passwordHash, accountRole]
+    );
 
-export async function createLibrarian(firstName, lastName, email, username, passwordHash) {
-    const connection = await pool.getConnection();
-    try {
-        await connection.beginTransaction();
-        const [accountResult] = await connection.query(
-            `INSERT INTO accounts (email, username, password_hash, account_type)
-             VALUES (?, ?, ?, 'librarian')`,
-            [email, username, passwordHash]
-        );
-        await connection.query(
-            `INSERT INTO librarian (account_id, first_name, last_name)
-             VALUES (?, ?, ?)`,
-            [accountResult.insertId, firstName, lastName]
-        );
-        await connection.commit();
-        return accountResult.insertId;
-    } catch (error) {
-        await connection.rollback();
-        throw error;
-    } finally {
-        connection.release();
-    }
+    return result.insertId;
 }
 
 export async function getAccountForLogin(email) {
     const [rows] = await pool.query(
-        `SELECT a.account_id, a.email, a.username, a.password_hash,
-                a.account_type, COALESCE(p.first_name, l.first_name) AS first_name
-         FROM accounts a
-         LEFT JOIN patron p ON p.account_id = a.account_id
-         LEFT JOIN librarian l ON l.account_id = a.account_id
-         WHERE a.email = ?`,
+        `SELECT account_id, email, username, password_hash, account_role,
+                first_name
+         FROM account
+         WHERE email = ?`,
         [email]
     );
 
@@ -129,12 +88,10 @@ export async function createSession(sessionTokenHash, accountId, expiresAt) {
 
 export async function getAccountForSession(sessionTokenHash) {
     const [rows] = await pool.query(
-        `SELECT a.account_id, a.email, a.username, a.account_type,
-                COALESCE(p.first_name, l.first_name) AS first_name
+        `SELECT a.account_id, a.email, a.username, a.account_role,
+                a.first_name
          FROM sessions s
-         JOIN accounts a ON a.account_id = s.account_id
-         LEFT JOIN patron p ON p.account_id = a.account_id
-         LEFT JOIN librarian l ON l.account_id = a.account_id
+         JOIN account a ON a.account_id = s.account_id
          WHERE s.session_token_hash = ? AND s.expires_at > UTC_TIMESTAMP()`,
         [sessionTokenHash]
     );

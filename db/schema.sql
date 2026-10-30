@@ -1,22 +1,14 @@
 CREATE DATABASE libbit;
 USE libbit;
 
-CREATE TABLE patron (
-    patron_id INT PRIMARY KEY AUTO_INCREMENT,
+CREATE TABLE account (
+    account_id INT PRIMARY KEY AUTO_INCREMENT,
     first_name VARCHAR(50) NOT NULL,
     last_name VARCHAR(50) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     username VARCHAR(50) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL
-);
-
-CREATE TABLE librarian (
-    librarian_id INT PRIMARY KEY AUTO_INCREMENT,
-    first_name VARCHAR(50) NOT NULL,
-    last_name VARCHAR(50) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    username VARCHAR(50) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL
+    password_hash VARCHAR(255) NOT NULL,
+    account_role ENUM('patron', 'librarian') NOT NULL DEFAULT 'patron'
 );
 
 CREATE TABLE book (
@@ -35,3 +27,5 @@ CREATE TABLE book (
 
 INSERT INTO book (title, author, genre, media_type, publication_date, is_rented, copy_num, series, description, image_name) VALUES
 ('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', FALSE, 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg');
+
+
