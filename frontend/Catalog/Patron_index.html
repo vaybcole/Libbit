@@ -3,19 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up - Libbit</title>
+    <title>Catalog - Patron View</title>
 
-    <!-- Main homepage styles -->
+    <!-- Shared homepage styles -->
     <link rel="stylesheet" href="../styles.css">
 
-    <!-- Signup page styles -->
-    <link rel="stylesheet" href="styles.css">
+    <!-- Catalog page styles -->
+    <link rel="stylesheet" href="styles_libarian.css">
     <script src="/backend/auth.js" defer></script>
+
+    <!-- JavaScript for loading books from the database -->
+    <script src="/backend/search.js" defer></script>
 </head>
 
 <body>
 
-
+    <!-- Header -->
     <header>
         <a href="../index.html" class="logo">
             <img src="../Photos/Libbit_Logo.png" alt="Libbit Logo" width="200">
@@ -26,20 +29,49 @@
         <a href="../Login/index.html" class="login">Login</a>
 	</header>
 
+    <!-- Navigation -->
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="#" id="current">Catalog</a>
+        <a href="../mini-library/index.html">Mini Library</a>
+    </nav>
 
-    <main>
+    <!-- Catalog -->
+    <main class="catalog-container">
 
-        <h1>Welcome to the Libbit Catalog!</h1>
-        &nbsp
+        <!-- Search and Filters -->
+        <div class="catalog-toolbar">
+            <input
+                type="search"
+                id="book-search"
+                name="q"
+                placeholder="Search for a title..."
+                aria-label="Search books"
+            >
 
-        <p class="login-text">
-            Temporary message: Catalog is currently under construction.
-            <a href="../add-record/index.html">Navigate to Add Record</a>
-        </p>
+            <select id="book-filter" aria-label="Filter books">
+                <option value="all">Filters</option>
+                <option value="available">Available</option>
+                <option value="unavailable">Unavailable</option>
+                <option value="title">Title A-Z</option>
+            </select>
+        </div>
 
+        <!-- Results heading and Add Record button -->
+        <div class="catalog-heading">
+            <h1>RESULTS</h1>
+        </div>
+
+        <!-- Book records loaded from the database -->
+        <section class="catalog-results" id="catalog-results">
+            <p>Loading books...</p>
+        </section>
+
+        
     </main>
 
-    <<footer>
+    <!-- Footer -->
+    <footer>
         <img src="../Photos/Frog_jumping.png" alt="Frogs jumping footer" class="footer-frog">
 	</footer>
 

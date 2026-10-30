@@ -2,6 +2,9 @@ const searchInput = document.getElementById("book-search");
 const filterSelect = document.getElementById("book-filter");
 const results = document.getElementById("catalog-results");
 const searchParams = new URLSearchParams(window.location.search);
+const isPatronCatalog = window.location.pathname
+    .toLowerCase()
+    .endsWith("/patron_index.html");
 let books = [];
 
 searchInput.value = searchParams.get("q") || "";
@@ -59,7 +62,7 @@ function renderBooks() {
         if (book.imageName) {
             const image = document.createElement("img");
             image.className = "real-book-cover";
-            image.src = `/images/${encodeURIComponent(book.imageName)}`;
+            image.src = `../Photos/${encodeURIComponent(book.imageName)}`;
             image.alt = `Cover of ${book.title}`;
             image.addEventListener("error", () => image.remove(), {
                 once: true
@@ -98,6 +101,15 @@ function renderBooks() {
                 ""
             )
         );
+        if (isPatronCatalog && isAvailable) {
+            const checkoutButton = createTextElement(
+                "button",
+                "record-button",
+                "Check Out"
+            );
+            checkoutButton.type = "button";
+            availabilityInfo.append(checkoutButton);
+        }
 
         row.append(cover, information, description, availabilityInfo);
         results.append(row);

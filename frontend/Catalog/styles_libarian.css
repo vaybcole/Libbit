@@ -55,6 +55,7 @@
     border: 1px solid #555;
     background-color: white;
     color: black;
+    font-family: inherit;
     text-decoration: none;
     font-size: 12px;
     white-space: nowrap;
@@ -149,7 +150,8 @@
 }
 
 .book-availability p {
-    margin: 5px 0 10px;
+    display: inline-block;
+    margin: 5px 5px 10px 0;
 }
 
 .status {
@@ -161,10 +163,12 @@
 }
 
 .available {
+    display: inline-block;
     background-color: #65b96a;
 }
 
 .unavailable {
+    display: inline-block;
     background-color: #f06464;
 }
 
