@@ -95,4 +95,41 @@ document.addEventListener("DOMContentLoaded", () => {
                 "Unable to reach the server.";
         }
     });
+
+    const signupForm = document.querySelector('form[action="/api/signup"]');
+
+    signupForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        let status = signupForm.querySelector("[data-signup-status]");
+        if (!status) {
+            status = document.createElement("p");
+            status.dataset.signupStatus = "true";
+            status.setAttribute("role", "status");
+            signupForm.append(status);
+        }
+
+        status.textContent = "Creating your account...";
+
+        try {
+            const response = await fetch(signupForm.action, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: new URLSearchParams(new FormData(signupForm))
+            });
+            const message = await response.text();
+
+            if (!response.ok) {
+                throw new Error(message || "Unable to create your account.");
+            }
+
+            window.alert(message);
+            window.location.assign("/login/index.html");
+        } catch (error) {
+            status.textContent = error.message ||
+                "Unable to reach the server.";
+        }
+    });
 });
