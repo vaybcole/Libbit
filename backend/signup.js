@@ -47,17 +47,17 @@ router.post("/", async (req, res, next) => {
         const derivedKey = await scryptAsync(password, salt, 64);
         const passwordHash = `${salt}:${derivedKey.toString("hex")}`;
 
-        const accountId = await createAccount(
+        const { accountId, accountRole } = await createAccount(
             firstName,
             lastName,
-            email.trim(),
+            email.trim().toLowerCase(),
             username.trim(),
-            passwordHash,
-            "patron"
+            passwordHash
         );
 
         return res.status(201).send(
-            `Patron account created successfully! Account ID: ${accountId}`
+            `${accountRole === "librarian" ? "Librarian" : "Patron"} ` +
+            `account created successfully! Account ID: ${accountId}`
         );
     } catch (error) {
         if (error.code === "ER_DUP_ENTRY") {

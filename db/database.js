@@ -52,9 +52,19 @@ export async function createAccount(
     lastName,
     email,
     username,
-    passwordHash,
-    accountRole = "patron"
+    passwordHash
 ) {
+    const [librarianRows] = await pool.query(
+        `SELECT 1
+         FROM librarian
+         WHERE LOWER(TRIM(email)) = ?
+         LIMIT 1`,
+        [email]
+    );
+    const accountRole = librarianRows.length > 0
+        ? "librarian"
+        : "patron";
+
     const [result] = await pool.query(
         `INSERT INTO account
             (first_name, last_name, email, username, password_hash, account_role)
@@ -62,7 +72,7 @@ export async function createAccount(
         [firstName, lastName, email, username, passwordHash, accountRole]
     );
 
-    return result.insertId;
+    return { accountId: result.insertId, accountRole };
 }
 
 export async function getAccountForLogin(email) {

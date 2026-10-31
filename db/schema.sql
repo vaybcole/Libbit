@@ -1,6 +1,10 @@
 CREATE DATABASE libbit;
 USE libbit;
 
+CREATE TABLE librarian (
+    email VARCHAR(100) PRIMARY KEY
+);
+
 CREATE TABLE account (
     account_id INT PRIMARY KEY AUTO_INCREMENT,
     first_name VARCHAR(50) NOT NULL,
@@ -28,4 +32,4 @@ CREATE TABLE book (
 INSERT INTO book (title, author, genre, media_type, publication_date, is_rented, copy_num, series, description, image_name) VALUES
 ('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', FALSE, 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg');
 
-
+INSERT INTO librarian (email) VALUES ('staff@example.com');
