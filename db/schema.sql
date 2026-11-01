@@ -1,4 +1,4 @@
-CREATE DATABASE libbit;
+CREATE DATABASE IF NOT EXISTS libbit;
 USE libbit;
 
 CREATE TABLE librarian (
@@ -27,6 +27,23 @@ CREATE TABLE book (
     series VARCHAR(255),
     description TEXT,
     image_name VARCHAR(255)
+);
+
+CREATE TABLE item_copy (
+    copy_id INT PRIMARY KEY AUTO_INCREMENT,
+    book_id INT NOT NULL,
+    FOREIGN KEY (book_id) REFERENCES book(book_id)
+);
+
+CREATE TABLE item_checkout (
+    checkout_id INT PRIMARY KEY AUTO_INCREMENT,
+    account_id INT NOT NULL,
+    copy_id INT NOT NULL,
+    checked_out_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
+    due_date DATE NOT NULL,
+    returned_at DATETIME NULL,
+    FOREIGN KEY (account_id) REFERENCES account(account_id),
+    FOREIGN KEY (copy_id) REFERENCES item_copy(copy_id)
 );
 
 INSERT INTO book (title, author, genre, media_type, publication_date, is_rented, copy_num, series, description, image_name) VALUES
