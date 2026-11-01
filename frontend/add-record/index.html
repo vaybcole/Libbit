@@ -59,8 +59,8 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="copyCount">Copy Count</label>
-                    <input id="copyCount" name="copyCount" type="number" min="0" step="1" required>
+                    <label for="copyNumber">Copy Number</label>
+                    <input id="copyNumber" name="copyNumber" type="number" min="1" step="1" required>
                 </div>
                 
                 <div class="form-group">
@@ -73,15 +73,6 @@
                     <input id="publicationDate" name="publicationDate" type="date" required>
                 </div>
 
-                <div class="form-group">
-                    <label for="rentalStatus">Rental Status</label>
-                    <select id="rentalStatus" name="rentalStatus" required>
-                        <option value="">Select status</option>
-                        <option value="Available">Available</option>
-                        <option value="Checked Out">Checked Out</option>
-                    </select>
-                </div>
-          
                 <div class="form-group">
                     <label for="description">Description</label>
                     <input id="description" name="description" maxlength="65,535">
@@ -116,12 +107,10 @@
                 mediaType: document.getElementById("mediaType").value,
                 genre: document.getElementById("genre").value,
                 series: document.getElementById("series").value,
-                copyCount: Number(document.getElementById("copyCount").value),
+                copyNumber: Number(document.getElementById("copyNumber").value),
                 author: document.getElementById("author").value,
                 publicationDate:
                     document.getElementById("publicationDate").value,
-                rentalStatus:
-                    document.getElementById("rentalStatus").value,
                 description: document.getElementById("description").value,
                 imageName: document.getElementById("imageName").value
             };

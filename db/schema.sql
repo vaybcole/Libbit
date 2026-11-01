@@ -22,31 +22,24 @@ CREATE TABLE book (
     genre VARCHAR(50),
     media_type VARCHAR(50) NOT NULL,
     publication_date DATE,
-    is_rented BOOLEAN DEFAULT FALSE,
     copy_num INT DEFAULT 1,
     series VARCHAR(255),
     description TEXT,
     image_name VARCHAR(255)
 );
 
-CREATE TABLE item_copy (
-    copy_id INT PRIMARY KEY AUTO_INCREMENT,
-    book_id INT NOT NULL,
-    FOREIGN KEY (book_id) REFERENCES book(book_id)
-);
-
 CREATE TABLE item_checkout (
     checkout_id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT NOT NULL,
-    copy_id INT NOT NULL,
+    book_id INT NOT NULL,
     checked_out_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
     due_date DATE NOT NULL,
     returned_at DATETIME NULL,
     FOREIGN KEY (account_id) REFERENCES account(account_id),
-    FOREIGN KEY (copy_id) REFERENCES item_copy(copy_id)
+    FOREIGN KEY (book_id) REFERENCES book(book_id)
 );
 
-INSERT INTO book (title, author, genre, media_type, publication_date, is_rented, copy_num, series, description, image_name) VALUES
-('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', FALSE, 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg');
+INSERT INTO book (title, author, genre, media_type, publication_date, copy_num, series, description, image_name) VALUES
+('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg');
 
-INSERT INTO librarian (email) VALUES ('staff@example.com');
+INSERT INTO librarian (email) VALUES ('mclibbert@example.com');

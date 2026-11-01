@@ -18,7 +18,7 @@ function toItem(book) {
         mediaType: book.media_type,
         genre: book.genre,
         series: book.series,
-        copyCount: book.copy_num,
+        copyNumber: book.copy_num,
         author: book.author,
         publicationDate,
         rentalStatus: book.is_rented ? "Checked Out" : "Available",
@@ -33,10 +33,9 @@ router.post("/", async (req, res) => {
         mediaType,
         genre,
         series,
-        copyCount,
+        copyNumber,
         author,
         publicationDate,
-        rentalStatus,
         description,
         imageName
     } = req.body;
@@ -47,12 +46,11 @@ router.post("/", async (req, res) => {
     if (!mediaType) missingFields.push("media type");
     if (!genre) missingFields.push("genre");
     if (!series) missingFields.push("series");
-    if (copyCount === undefined || copyCount === "") {
-        missingFields.push("copy count");
+    if (copyNumber === undefined || copyNumber === "") {
+        missingFields.push("copy number");
     }
     if (!author) missingFields.push("author");
     if (!publicationDate) missingFields.push("publication date");
-    if (!rentalStatus) missingFields.push("rental status");
     if (!description) missingFields.push("description");
     if (!imageName) missingFields.push("image name");
 
@@ -60,13 +58,6 @@ router.post("/", async (req, res) => {
         return res.status(400).json({
             success: false,
             message: `Missing required field(s): ${missingFields.join(", ")}`
-        });
-    }
-
-    if (!["Available", "Checked Out"].includes(rentalStatus)) {
-        return res.status(400).json({
-            success: false,
-            message: "Rental status must be Available or Checked Out."
         });
     }
 
@@ -80,13 +71,13 @@ router.post("/", async (req, res) => {
     }
 
     if (
-        typeof copyCount !== "number" ||
-        !Number.isInteger(copyCount) ||
-        copyCount < 0
+        typeof copyNumber !== "number" ||
+        !Number.isInteger(copyNumber) ||
+        copyNumber < 1
     ) {
         return res.status(400).json({
             success: false,
-            message: "Copy count must be a non-negative whole number."
+            message: "Copy number must be a positive whole number."
         });
     }
 
@@ -95,9 +86,8 @@ router.post("/", async (req, res) => {
         author,
         genre,
         mediaType,
-        copyCount,
+        copyNumber,
         publicationDate,
-        rentalStatus === "Checked Out",
         series,
         description,
         imageName

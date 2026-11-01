@@ -12,27 +12,41 @@ const pool = mysql.createPool({
 }).promise();
 
 export async function getBooks() {
-    const [rows] = await pool.query('SELECT * FROM book');
+    const [rows] = await pool.query(`
+        SELECT book.*,
+               EXISTS (
+                   SELECT 1
+                   FROM item_checkout
+                   WHERE item_checkout.book_id = book.book_id
+                     AND item_checkout.returned_at IS NULL
+               ) AS is_rented
+        FROM book
+    `);
     return rows;
 }
 
 export async function getBook(id) {
     const [rows] = await pool.query(`
-        SELECT *
+        SELECT book.*,
+               EXISTS (
+                   SELECT 1
+                   FROM item_checkout
+                   WHERE item_checkout.book_id = book.book_id
+                     AND item_checkout.returned_at IS NULL
+               ) AS is_rented
         FROM book
-        WHERE book_id = ?
+        WHERE book.book_id = ?
     `, [id]);
     return rows[0];
 }
 
-export async function addBook(title, author, genre, media_type, copy_num, publication_date, is_rented, series, description, image_name) {
+export async function addBook(title, author, genre, media_type, copy_num, publication_date, series, description, image_name) {
     const [result] = await pool.query(`
-        INSERT INTO book (title, author, genre, media_type, copy_num, publication_date, is_rented, series, description, image_name)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [title, author, genre, media_type, copy_num, publication_date, is_rented, series, description, image_name])
+        INSERT INTO book (title, author, genre, media_type, copy_num, publication_date, series, description, image_name)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [title, author, genre, media_type, copy_num, publication_date, series, description, image_name])
     const id = result.insertId;
     return getBook(id);
-    ;
 }
 
 export async function checkExistingImg(imageName) {
