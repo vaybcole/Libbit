@@ -11,6 +11,27 @@ const pool = mysql.createPool({
     timezone: "Z"
 }).promise();
 
+async function fetchPatronCheckouts(queryable, accountId) {
+    const [rows] = await queryable.query(`
+        SELECT c.checkout_id,
+               c.book_id,
+               b.title,
+               b.copy_num,
+               c.checked_out_at,
+               c.due_date,
+               GREATEST(DATEDIFF(UTC_DATE(), c.due_date), 0) AS overdue_days,
+               GREATEST(DATEDIFF(UTC_DATE(), c.due_date), 0)
+                   * ${OVERDUE_FEE_PER_DAY} AS overdue_fee
+        FROM item_checkout AS c
+        JOIN book AS b ON b.book_id = c.book_id
+        WHERE c.account_id = ?
+          AND c.returned_at IS NULL
+        ORDER BY c.due_date, b.title
+    `, [accountId]);
+
+    return rows;
+}
+
 export async function getBooks() {
     const [rows] = await pool.query(`
         SELECT book.*,
@@ -47,6 +68,28 @@ export async function addBook(title, author, genre, media_type, copy_num, public
     `, [title, author, genre, media_type, copy_num, publication_date, series, description, image_name])
     const id = result.insertId;
     return getBook(id);
+}
+
+export async function checkInBook(bookId) {
+    const [result] = await pool.query(`
+        UPDATE item_checkout
+        SET returned_at = UTC_TIMESTAMP()
+        WHERE book_id = ?
+          AND returned_at IS NULL
+    `, [bookId]);
+
+    return result.affectedRows === 1;
+}
+
+//use for patron checkouts once we implement an account page or dropdown from account frog pfp
+//where the logout button currently is that can let the patron see how many items they have checked 
+//out and item details
+export async function getPatronCheckouts(accountId) {
+    if (!Number.isSafeInteger(accountId) || accountId < 1) {
+        throw new TypeError("Patron account ID must be a positive integer.");
+    }
+
+    return fetchPatronCheckouts(pool, accountId);
 }
 
 export async function checkExistingImg(imageName) {

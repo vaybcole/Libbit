@@ -32,9 +32,13 @@ CREATE TABLE item_checkout (
     checkout_id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT NOT NULL,
     book_id INT NOT NULL,
-    checked_out_at DATETIME NOT NULL DEFAULT UTC_TIMESTAMP(),
+    checked_out_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
     due_date DATE NOT NULL,
     returned_at DATETIME NULL,
+    active_book_id INT GENERATED ALWAYS AS (
+        CASE WHEN returned_at IS NULL THEN book_id ELSE NULL END
+    ) STORED,
+    UNIQUE KEY one_active_checkout_per_book (active_book_id),
     FOREIGN KEY (account_id) REFERENCES account(account_id),
     FOREIGN KEY (book_id) REFERENCES book(book_id)
 );
