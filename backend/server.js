@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import addRecordRouter from "./add-record.js";
 import signupRouter from "./signup.js";
 import loginRouter from "./login.js";
+import loansRouter from "./loans.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -59,6 +60,14 @@ app.get("/backend/auth.js", (req, res, next) => {
 app.get("/backend/search.js", (req, res, next) => {
     res.sendFile(path.join(backendDirectory, "search.js"), next);
 });
+
+app.get("/backend/mini-library.js", (req, res, next) => {
+    res.sendFile(
+        path.join(backendDirectory, "mini-library.js"),
+        next
+    );
+});
+
 app.get("/catalog", (req, res) => {
     const catalogPage = req.session.account?.role === "librarian"
         ? "Librarian_index.html"
@@ -84,6 +93,7 @@ app.get("/", (req, res) => {
 app.use("/api/items", addRecordRouter);
 app.use("/api/signup", signupRouter);
 app.use("/api/login", loginRouter);
+app.use("/api/loans", loansRouter);
 
 app.use((error, req, res, next) => {
     console.error(error);

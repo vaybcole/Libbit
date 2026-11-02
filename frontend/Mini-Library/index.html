@@ -8,6 +8,7 @@
     <!-- Main homepage styles -->
     <link rel="stylesheet" href="../styles.css">
     <script src="/backend/auth.js" defer></script>
+    <script src="/backend/mini-library.js" defer></script>
 
 
 </head>
@@ -35,9 +36,11 @@
         <h1>Welcome to Your Mini-Library!</h1>
         &nbsp
 
-        <p class="login-text">
-            Temporary message: Mini-Library is currently under construction.
-        </p>
+        <p id="loan-count" role="status"></p>
+
+        <section id="loans-container" aria-label="Borrowed books">
+            <p>Loading your borrowed books...</p>
+        </section>
 
     </main>
 

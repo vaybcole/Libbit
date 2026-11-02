@@ -3,6 +3,11 @@ import mysql from 'mysql2';
 import dotenv from 'dotenv';
 dotenv.config();
 
+// TEMPORARY borrowing rules
+const MAX_CHECKOUTS = 5;
+const LOAN_DAYS = 14;
+const OVERDUE_FEE_PER_DAY = 0.25;
+
 const pool = mysql.createPool({
     host: process.env.MYSQL_HOST,
     user: process.env.MYSQL_USER,
@@ -70,15 +75,178 @@ export async function addBook(title, author, genre, media_type, copy_num, public
     return getBook(id);
 }
 
-export async function checkInBook(bookId) {
-    const [result] = await pool.query(`
-        UPDATE item_checkout
-        SET returned_at = UTC_TIMESTAMP()
-        WHERE book_id = ?
-          AND returned_at IS NULL
-    `, [bookId]);
+export async function checkInBook(accountId, bookId) {
+    const connection = await pool.getConnection();
 
-    return result.affectedRows === 1;
+    try {
+        await connection.beginTransaction();
+
+        const [loans] = await connection.query(`
+            SELECT checkout_id,
+                   GREATEST(DATEDIFF(UTC_DATE(), due_date), 0) AS overdue_days
+            FROM item_checkout
+            WHERE account_id = ?
+              AND book_id = ?
+              AND returned_at IS NULL
+            FOR UPDATE
+        `, [accountId, bookId]);
+
+        if (loans.length === 0) {
+            const error = new Error(
+                "You do not have this book checked out."
+            );
+            error.status = 409;
+            throw error;
+        }
+
+        const overdueDays = Number(loans[0].overdue_days);
+
+        await connection.query(`
+            UPDATE item_checkout
+            SET returned_at = UTC_TIMESTAMP()
+            WHERE checkout_id = ?
+              AND returned_at IS NULL
+        `, [loans[0].checkout_id]);
+
+        await connection.commit();
+
+        return {
+            success: true,
+            message: "Book returned successfully!",
+            overdueDays,
+            overdueFee: (
+                overdueDays * OVERDUE_FEE_PER_DAY
+            ).toFixed(2)
+        };
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
+}
+
+export async function checkoutBook(accountId, bookId) {
+    const connection = await pool.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // Lock the book while processing checkout.
+        const [books] = await connection.query(
+            "SELECT book_id FROM book WHERE book_id = ? FOR UPDATE",
+            [bookId]
+        );
+
+        if (books.length === 0) {
+            const error = new Error("Book not found.");
+            error.status = 404;
+            throw error;
+        }
+
+        // Prevent simultaneous checkouts from bypassing
+        // the patron's borrowing limit.
+        const [accounts] = await connection.query(
+            "SELECT account_id FROM account WHERE account_id = ? FOR UPDATE",
+            [accountId]
+        );
+
+        if (accounts.length === 0) {
+            const error = new Error("Patron account not found.");
+            error.status = 404;
+            throw error;
+        }
+
+        // Check whether the book is already borrowed.
+        const [active] = await connection.query(`
+            SELECT checkout_id
+            FROM item_checkout
+            WHERE book_id = ?
+              AND returned_at IS NULL
+        `, [bookId]);
+
+        if (active.length > 0) {
+            const error = new Error(
+                "This book is already checked out."
+            );
+            error.status = 409;
+            throw error;
+        }
+
+        // Retrieve the patron's current borrowed books.
+        const patronLoans = await fetchPatronCheckouts(
+            connection,
+            accountId
+        );
+
+        // Prevent checkout when the patron has overdue books.
+        const overdue = patronLoans.filter(
+            loan => Number(loan.overdue_days) > 0
+        );
+
+        if (overdue.length > 0) {
+            const fee = overdue.reduce(
+                (total, loan) =>
+                    total + Number(loan.overdue_fee),
+                0
+            );
+
+            const error = new Error(
+                `You have overdue books. Current overdue charges: $${fee.toFixed(2)}.`
+            );
+
+            error.status = 409;
+            throw error;
+        }
+
+        // Enforce the maximum number of borrowed books.
+        if (patronLoans.length >= MAX_CHECKOUTS) {
+            const error = new Error(
+                `You cannot check out more than ${MAX_CHECKOUTS} books.`
+            );
+
+            error.status = 409;
+            throw error;
+        }
+
+        // Record the checkout.
+        await connection.query(`
+            INSERT INTO item_checkout
+                (account_id, book_id, checked_out_at, due_date)
+            VALUES (
+                ?, ?,
+                UTC_TIMESTAMP(),
+                DATE_ADD(UTC_DATE(), INTERVAL ? DAY)
+            )
+        `, [accountId, bookId, LOAN_DAYS]);
+
+        await connection.commit();
+
+        return {
+            success: true,
+            message: "Book checked out successfully!",
+            loanDays: LOAN_DAYS
+        };
+
+    } catch (error) {
+        await connection.rollback();
+
+        if (error.code === "ER_DUP_ENTRY") {
+            const conflict = new Error(
+                "This book is already checked out."
+            );
+
+            conflict.status = 409;
+            throw conflict;
+        }
+
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
 
 //use for patron checkouts once we implement an account page or dropdown from account frog pfp

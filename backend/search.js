@@ -102,14 +102,66 @@ function renderBooks() {
             )
         );
         if (isPatronCatalog && isAvailable) {
-            const checkoutButton = createTextElement(
-                "button",
-                "record-button",
-                "Check Out"
-            );
-            checkoutButton.type = "button";
-            availabilityInfo.append(checkoutButton);
+    const checkoutButton = createTextElement(
+        "button",
+        "record-button",
+        "Check Out"
+    );
+
+    checkoutButton.type = "button";
+
+    checkoutButton.addEventListener("click", async () => {
+
+        // Ask the patron to confirm checkout.
+        const confirmed = window.confirm(
+            `Check out "${book.title}"?`
+        );
+
+        if (!confirmed) {
+            return;
         }
+
+        checkoutButton.disabled = true;
+        checkoutButton.textContent = "Checking out...";
+
+        try {
+            // Send the checkout request to the backend.
+            const response = await fetch("/api/loans/checkout", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    bookId: book.id
+                })
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Checkout failed."
+                );
+            }
+
+            // Show the successful checkout message.
+            window.alert(
+                `${result.message} Return within ${result.loanDays} days.`
+            );
+
+            // Refresh the catalog availability.
+            window.location.reload();
+
+        } catch (error) {
+            window.alert(error.message);
+
+            checkoutButton.disabled = false;
+            checkoutButton.textContent = "Check Out";
+        }
+    });
+
+    availabilityInfo.append(checkoutButton);
+}
 
         row.append(cover, information, description, availabilityInfo);
         results.append(row);
