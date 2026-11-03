@@ -44,6 +44,8 @@ CREATE TABLE item_checkout (
 );
 
 INSERT INTO book (title, author, genre, media_type, publication_date, copy_num, series, description, image_name) VALUES
-('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg');
+('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg'),
+('To Kill a Mockingbird', 'Harper Lee', 'Fiction', 'eBook', '1960-07-11', 1, 'Standalone', "A fictional event following a little girl and her father's court case in the Jim Crow South.", 'to_kill_a_mockingbird.jpg'),
+('A Court of Thorns and Roses', 'Sarah J. Maas', 'Fantasy', 'eBook', '2015-05-05', 1, 'A Court of Thorns and Roses', "An adult fantasy following an epic love story and fierce struggle of a mortal girl, Feyre who finds herself entwined with faeries.", 'a_court_of_thorns_and_roses.jpg');
 
 INSERT INTO librarian (email) VALUES ('mclibbert@example.com');

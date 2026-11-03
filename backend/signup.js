@@ -57,7 +57,7 @@ router.post("/", async (req, res, next) => {
 
         return res.status(201).send(
             `${accountRole === "librarian" ? "Librarian" : "Patron"} ` +
-            `account created successfully! Taking you home...`
+            `account created successfully! Let's get you logged in...`
         );
     } catch (error) {
         if (error.code === "ER_DUP_ENTRY") {

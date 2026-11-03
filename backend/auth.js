@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 `Login successful! Welcome, ${result.account.firstName}.`;
             await updateLoginControl();
             setTimeout(() => {
-                window.location.assign("/catalog")
+                window.location.assign("../index.html")
             },1500)
         } catch (error) {
             status.textContent = error.message ||
@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             window.alert(message);
-            window.location.assign("../index.html");
+            window.location.assign("../login/index.html");
         } catch (error) {
             status.textContent = error.message ||
                 "Unable to reach the server.";
