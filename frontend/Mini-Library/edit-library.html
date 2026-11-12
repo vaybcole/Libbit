@@ -1,0 +1,69 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Mini Library - Libbit</title>
+
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="edit-library.css">
+
+    <script src="mini-library.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <a href="../index.html" class="logo">
+            <img src="../Photos/Libbit_Logo.png" alt="Libbit Logo" width="200">
+        </a>
+
+        <img src="../Photos/Libbit_Frog.png" alt="Libbit Frog"
+             class="frog-logo" width="200">
+
+        <a href="../login/index.html" class="login">Login</a>
+    </header>
+
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="/catalog">Catalog</a>
+        <a href="index.html">Mini Library</a>
+    </nav>
+
+    <main class="edit-library-container">
+
+        <h1>Edit Your Mini Library</h1>
+
+        <p>Change the name of your personal library!</p>
+
+        <form id="edit-library-form">
+
+            <div class="library-form-group">
+                <label for="library-name">Library Name</label>
+
+                <input type="text" id="library-name"
+                       placeholder="Enter a new library name" required>
+            </div>
+
+            <button type="submit" class="record-button">
+                Save Changes
+            </button>
+
+            <p id="library-message"></p>
+
+        </form>
+
+        <a href="index.html" class="back-link">
+            Back to Mini Library
+        </a>
+
+    </main>
+
+    <footer>
+        <img src="../Photos/Frog_jumping.png"
+             alt="Frogs jumping footer" class="footer-frog">
+    </footer>
+
+</body>
+</html>

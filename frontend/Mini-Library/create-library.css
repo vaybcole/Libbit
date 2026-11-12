@@ -1,0 +1,91 @@
+
+/* Create Library page */
+.create-library-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 55vh;
+    padding: 30px 15px;
+}
+
+/* Page heading */
+.create-library-container h1 {
+    font-size: 25px;
+    font-weight: normal;
+    margin-bottom: 5px;
+}
+
+.create-library-container > p {
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* Form */
+#create-library-form {
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    border: 1px solid #888;
+    background-color: white;
+    box-sizing: border-box;
+}
+
+/* Input group */
+.library-form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.library-form-group label {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.library-form-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #888;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+/* Create Library button */
+#create-library-form .record-button {
+    width: 100%;
+    padding: 9px;
+    cursor: pointer;
+    background-color: #dce8d7;
+    font-size: 14px;
+}
+
+#create-library-form .record-button:hover {
+    background-color: #c4d5bc;
+}
+
+/* Status message */
+#library-message {
+    font-size: 13px;
+    text-align: center;
+    margin-top: 12px;
+}
+
+/* Back link */
+.back-link {
+    margin-top: 20px;
+    color: black;
+    font-size: 13px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .create-library-container h1 {
+        font-size: 21px;
+    }
+
+    #create-library-form {
+        padding: 18px;
+    }
+}

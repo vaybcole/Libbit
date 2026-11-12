@@ -7,6 +7,12 @@
 
     <!-- Main homepage styles -->
     <link rel="stylesheet" href="../styles.css">
+
+    <!-- Mini Library page styles -->
+    <link rel="stylesheet" href="styles.css">
+
+    <script src="mini-library.js" defer></script>
+
     <script src="/backend/auth.js" defer></script>
     <script src="/backend/mini-library.js" defer></script>
 
@@ -30,17 +36,44 @@
         <a href="#" id="current">Mini Library</a>
     </nav>
 
+    <!-- Mini Library -->
+    
+    <main class="mini-library">
 
-    <main>
+        <!-- Welcome Message -->
+        <section class="library-title">
+            <h1>Welcome to your library away from home!</h1>
+        </section>
 
-        <h1>Welcome to Your Mini-Library!</h1>
-        &nbsp
-
+        <!-- Borrowed Books -->
         <p id="loan-count" role="status"></p>
 
         <section id="loans-container" aria-label="Borrowed books">
             <p>Loading your borrowed books...</p>
         </section>
+
+        <p id="loan-count" role="status"></p>
+
+        <!-- Library Actions -->
+        
+        <div class="library-actions">
+
+            <a href="create-library.html" class="record-button">
+                Create a Mini Library
+            </a>
+
+            <a href="edit-library.html" class="record-button">
+                Edit a Mini Library
+            </a>
+
+        </div>
+
+        <h2>My Mini Libraries</h2>
+
+        <section id="libraries-container">
+            <p>No Mini Libraries created yet.</p>
+        </section>
+
 
     </main>
 

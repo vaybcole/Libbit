@@ -1,0 +1,186 @@
+
+/* Mini Library page */
+.mini-library {
+    width: 95%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 0;
+}
+
+p  {
+    text-align: center;
+}
+
+.mini-library h2 {
+    text-align: center;
+    font-size: 25px;
+    font-weight: normal;
+    margin-top: 30px;
+}
+
+/* Create and Edit Library buttons */
+.library-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 5%;
+}
+
+.record-button {
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid #555;
+    background-color: white;
+    color: black;
+    text-decoration: none;
+    font-size: 12px;
+}
+
+.record-button:hover {
+    background-color: #dce8d7;
+}
+
+
+.library-action-label {
+    display: inline-block;
+    padding: 5px 10px;
+    border: 1px solid #555;
+    background-color: white;
+    font-size: 12px;
+}
+
+/* Library name */
+.library-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 0 10px;
+}
+
+.library-title h2 {
+    font-size: 30px;
+    font-weight: normal;
+    font-style: italic;
+    margin: 0;
+}
+
+/* Borrowed books section */
+.mini-books {
+    width: 100%;
+    padding: 0 10px;
+}
+
+/* Individual books */
+.mini-book {
+    width: 45px;
+    height: 65px;
+    border: 1px solid #555;
+    position: relative;
+    overflow: hidden;
+    background-color: white;
+}
+
+/* Book cover lines */
+.mini-book::before,
+.mini-book::after {
+    content: "";
+    position: absolute;
+    width: 140%;
+    height: 1px;
+    background-color: #777;
+    top: 50%;
+    left: -20%;
+}
+
+.mini-book::before {
+    transform: rotate(55deg);
+}
+
+.mini-book::after {
+    transform: rotate(-55deg);
+}
+
+/* Book rows */
+.mini-books .mini-bookshelf {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+    min-height: 85px;
+    padding: 5px 10px 0;
+    margin-bottom: 15px;
+    border-bottom: 9px solid #d0d0d0;
+    box-shadow: 0 2px 0 #555;
+}
+
+/* Shelf container */
+.mini-books .mini-books-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Individual book images */
+.mini-book img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Loan count */
+#loan-count {
+    text-align: center;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+/* Empty library message */
+.mini-books p {
+    text-align: center;
+    font-size: 14px;
+    padding: 15px;
+}
+
+/* Footer spacing */
+.mini-library + footer {
+    margin-top: 15px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+
+    .mini-library {
+        width: 98%;
+    }
+
+    .library-welcome h1 {
+        font-size: 19px;
+    }
+
+    .library-actions {
+        padding: 10px 2%;
+    }
+
+    .library-action-label {
+        font-size: 10px;
+        padding: 5px;
+    }
+
+    .library-title h2 {
+        font-size: 25px;
+    }
+
+    .mini-books .mini-bookshelf {
+        gap: 7px;
+        min-height: 75px;
+    }
+
+    .mini-book {
+        width: 35px;
+        height: 52px;
+    }
+}
