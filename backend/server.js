@@ -60,6 +60,9 @@ app.get("/backend/auth.js", (req, res, next) => {
 app.get("/backend/search.js", (req, res, next) => {
     res.sendFile(path.join(backendDirectory, "search.js"), next);
 });
+app.get("/backend/edit-record.js", (req, res, next) => {
+    res.sendFile(path.join(backendDirectory, "edit-record.js"), next);
+});
 
 app.get("/backend/mini-library.js", (req, res, next) => {
     res.sendFile(

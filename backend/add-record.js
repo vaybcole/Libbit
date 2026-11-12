@@ -1,5 +1,12 @@
 import express from "express";
-import { addBook, getBooks, checkExistingImg } from "../db/database.js";
+import {
+    addBook,
+    checkExistingImg,
+    deleteBook,
+    getBook,
+    getBooks,
+    updateBook
+} from "../db/database.js";
 
 const router = express.Router();
 
@@ -36,9 +43,9 @@ router.post("/", async (req, res) => {
         copyNumber,
         author,
         publicationDate,
-        description,
-        imageName
-    } = req.body;
+        description = "",
+        imageName = ""
+    } = req.body || {};
 
     const missingFields = [];
 
@@ -98,6 +105,128 @@ router.post("/", async (req, res) => {
         message: "Record added successfully.",
         item: toItem(book)
     });
+});
+
+function requireLibrarian(req, res, next) {
+    if (req.session.account?.role !== "librarian") {
+        return res.status(403).json({
+            success: false,
+            message: "Only librarians can edit or delete records."
+        });
+    }
+
+    next();
+}
+
+function getRecordId(req, res) {
+    const recordId = Number(req.params.id);
+    if (!Number.isSafeInteger(recordId) || recordId < 1) {
+        res.status(400).json({
+            success: false,
+            message: "A valid record ID is required."
+        });
+        return null;
+    }
+
+    return recordId;
+}
+
+router.put("/:id", requireLibrarian, async (req, res, next) => {
+    const recordId = getRecordId(req, res);
+    if (recordId === null) return;
+
+    const {
+        title,
+        mediaType,
+        genre,
+        series,
+        copyNumber,
+        author,
+        publicationDate,
+        description = "",
+        imageName = ""
+    } = req.body || {};
+
+    if (
+        !title || !mediaType || !genre || !series || !author ||
+        !publicationDate
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Please complete all required record fields."
+        });
+    }
+
+    if (
+        typeof copyNumber !== "number" ||
+        !Number.isInteger(copyNumber) ||
+        copyNumber < 1
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "Copy number must be a positive whole number."
+        });
+    }
+
+    try {
+        const existingBook = await getBook(recordId);
+        if (!existingBook) {
+            return res.status(404).json({
+                success: false,
+                message: "The selected record could not be found."
+            });
+        }
+
+        const book = await updateBook(
+            recordId,
+            title,
+            author,
+            genre,
+            mediaType,
+            copyNumber,
+            publicationDate,
+            series,
+            description,
+            imageName
+        );
+
+        return res.json({
+            success: true,
+            message: "Record updated successfully.",
+            item: toItem(book)
+        });
+    } catch (error) {
+        next(error);
+    }
+});
+
+router.delete("/:id", requireLibrarian, async (req, res, next) => {
+    const recordId = getRecordId(req, res);
+    if (recordId === null) return;
+
+    try {
+        const deleted = await deleteBook(recordId);
+        if (!deleted) {
+            return res.status(404).json({
+                success: false,
+                message: "The selected record could not be found."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Record deleted successfully."
+        });
+    } catch (error) {
+        if (error.code === "ER_ROW_IS_REFERENCED_2") {
+            return res.status(409).json({
+                success: false,
+                message: "This record cannot be deleted because it has checkout history."
+            });
+        }
+
+        next(error);
+    }
 });
 
 router.get("/", async (req, res) => {

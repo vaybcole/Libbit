@@ -1,0 +1,105 @@
+<!-- Edit record page for Libbit. This page allows librarians to edit the details of a specific item in the library catalog.-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Record - Libbit</title>
+
+    <!-- Main homepage styles -->
+    <link rel="stylesheet" href="../styles.css">
+
+    <!-- Edit Record page styles -->
+    <link rel="stylesheet" href="styles.css">
+    <script src="/backend/auth.js" defer></script>
+    <script src="/backend/edit-record.js" defer></script>
+
+</head>
+
+<body>
+    <header>
+        <a href="../index.html" class="logo">
+            <img src="../Photos/Libbit_Logo.png" alt="Libbit Logo" width="200">
+        </a>
+        
+        <img src="../Photos/Libbit_Frog.png" alt="Libbit Frog" class="frog-logo" width="200">
+
+        <a href="../login/index.html" class="login">Login</a>
+	</header>
+    
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="/catalog">Catalog</a>
+        <a href="../mini-library/index.html">Mini Library</a>
+    </nav>
+
+    <main class="edit-container">
+
+        <section class="edit-box">
+            <h1>Edit an Item</h1>
+            <button type="button" class="delete-button" disabled>Delete Record</button>
+
+            <form id="itemForm">
+                
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input id="title" name="title" maxlength="255" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="mediaType">Media Type</label>
+                    <input id="mediaType" name="mediaType" maxlength="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <input id="genre" name="genre" maxlength="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="series">Series</label>
+                    <input id="series" name="series" maxlength="255" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="copyNumber">Copy Number</label>
+                    <input id="copyNumber" name="copyNumber" type="number" min="1" step="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="author">Author</label>
+                    <input id="author" name="author" maxlength="255" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="publicationDate">Publication Date</label>
+                    <input id="publicationDate" name="publicationDate" type="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input id="description" name="description" maxlength="65,535">
+                </div>
+
+                <div class="form-group">
+                    <label for="imageName">Image Name</label>
+                    <input id="imageName" name="imageName" maxlength="255" placeholder="Enter in the format 'book_title.jpg'">
+                </div>
+
+                <button type="submit" class="save-button" disabled>Save Record</button>
+                <a href="/catalog" class="cancel-button">Cancel</a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <footer>
+        <img src="../Photos/Frog_jumping.png" alt="Frogs jumping footer" class="footer-frog">
+	</footer>
+
+</body>
+</html>

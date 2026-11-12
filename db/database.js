@@ -75,6 +75,23 @@ export async function addBook(title, author, genre, media_type, copy_num, public
     return getBook(id);
 }
 
+export async function updateBook(id, title, author, genre, media_type, copy_num, publication_date, series, description, image_name) {
+    const [result] = await pool.query(`
+        UPDATE book
+        SET title = ?, author = ?, genre = ?, media_type = ?, copy_num = ?, publication_date = ?, series = ?, description = ?, image_name = ?
+        WHERE book_id = ?
+    `, [title, author, genre, media_type, copy_num, publication_date, series, description, image_name, id]);
+    return getBook(id);
+}
+
+export async function deleteBook(id) {
+    const [result] = await pool.query(`
+        DELETE FROM book
+        WHERE book_id = ?
+    `, [id]);
+    return result.affectedRows > 0;
+}
+
 export async function checkInBook(accountId, bookId) {
     const connection = await pool.getConnection();
 

@@ -5,6 +5,9 @@ const searchParams = new URLSearchParams(window.location.search);
 const isPatronCatalog = window.location.pathname
     .toLowerCase()
     .endsWith("/patron_index.html");
+const isLibrarianCatalog = window.location.pathname
+    .toLowerCase()
+    .endsWith("/librarian_index.html");
 let books = [];
 
 searchInput.value = searchParams.get("q") || "";
@@ -101,67 +104,87 @@ function renderBooks() {
                 ""
             )
         );
-        if (isPatronCatalog && isAvailable) {
-    const checkoutButton = createTextElement(
-        "button",
-        "record-button",
-        "Check Out"
-    );
 
-    checkoutButton.type = "button";
-
-    checkoutButton.addEventListener("click", async () => {
-
-        // Ask the patron to confirm checkout.
-        const confirmed = window.confirm(
-            `Check out "${book.title}"?`
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        checkoutButton.disabled = true;
-        checkoutButton.textContent = "Checking out...";
-
-        try {
-            // Send the checkout request to the backend.
-            const response = await fetch("/api/loans/checkout", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    bookId: book.id
-                })
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    result.message || "Checkout failed."
-                );
-            }
-
-            // Show the successful checkout message.
-            window.alert(
-                `${result.message} Return within ${result.loanDays} days.`
+        if (isLibrarianCatalog && isAvailable) {
+            const editButton = createTextElement(
+                "button",
+                "record-button",
+                "Edit Record"
             );
 
-            // Refresh the catalog availability.
-            window.location.reload();
+            editButton.type = "button";
 
-        } catch (error) {
-            window.alert(error.message);
+            editButton.addEventListener("click", async () => {
+                // Redirect to the edit page for the selected book.
+                window.location.href = `../edit-record/index.html?id=${encodeURIComponent(book.id)}`;
+            });
 
-            checkoutButton.disabled = false;
-            checkoutButton.textContent = "Check Out";
+            availabilityInfo.append(editButton);
+
         }
-    });
 
-    availabilityInfo.append(checkoutButton);
-}
+        if (isPatronCatalog && isAvailable) {
+            const checkoutButton = createTextElement(
+                "button",
+                "record-button",
+                "Check Out"
+            );
+
+
+            checkoutButton.type = "button";
+
+            checkoutButton.addEventListener("click", async () => {
+
+                // Ask the patron to confirm checkout.
+                const confirmed = window.confirm(
+                    `Check out "${book.title}"?`
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+                checkoutButton.disabled = true;
+                checkoutButton.textContent = "Checking out...";
+
+                try {
+                    // Send the checkout request to the backend.
+                    const response = await fetch("/api/loans/checkout", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                        bookId: book.id
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message || "Checkout failed."
+                        );
+                    }
+
+                    // Show the successful checkout message.
+                    window.alert(
+                        `${result.message} Return within ${result.loanDays} days.`
+                    );
+
+                    // Refresh the catalog availability.
+                    window.location.reload();
+
+                } catch (error) {
+                    window.alert(error.message);
+
+                    checkoutButton.disabled = false;
+                    checkoutButton.textContent = "Check Out";
+                }
+            });
+
+            availabilityInfo.append(checkoutButton);
+        }
 
         row.append(cover, information, description, availabilityInfo);
         results.append(row);
