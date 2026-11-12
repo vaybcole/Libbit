@@ -1,0 +1,120 @@
+
+/* Mini Library View page */
+.library-view-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 55vh;
+    padding: 30px 15px;
+}
+
+/* Page heading */
+.library-view-container h1 {
+    font-size: 25px;
+    font-weight: normal;
+    margin-bottom: 5px;
+    text-align: center;
+}
+
+.library-view-container > p {
+    font-size: 14px;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+/* Add Book button */
+.library-view-actions {
+    width: 100%;
+    max-width: 800px;
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.library-view-actions .record-button {
+    padding: 9px 18px;
+    background-color: #dce8d7;
+    border: 1px solid #888;
+    color: black;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.library-view-actions .record-button:hover {
+    background-color: #c4d5bc;
+}
+
+/* Books container */
+#books-container {
+    width: 100%;
+    max-width: 800px;
+}
+
+/* Individual book cards */
+.book-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    margin-bottom: 15px;
+    border: 1px solid #888;
+    background-color: white;
+}
+
+.book-card h3 {
+    font-size: 17px;
+    font-weight: normal;
+    margin: 0 0 8px;
+}
+
+.book-card p {
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Book buttons */
+.book-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.book-actions a,
+.book-actions button {
+    padding: 7px 12px;
+    border: 1px solid #888;
+    background-color: white;
+    color: black;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.book-actions a:hover,
+.book-actions button:hover {
+    background-color: #dce8d7;
+}
+
+/* Back link */
+.back-link {
+    margin-top: 25px;
+    color: black;
+    font-size: 13px;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    .library-view-container h1 {
+        font-size: 21px;
+    }
+
+    .book-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .book-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+}
