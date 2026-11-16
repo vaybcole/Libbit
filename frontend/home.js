@@ -3,9 +3,105 @@
 (function () {
 
     const shelves = document.getElementById("home-mini-libraries");
+    const popularTitles = document.getElementById("popular-titles");
+    const newTitles = document.getElementById("new-titles");
 
-    if (!shelves) {
+    if (!shelves || !popularTitles || !newTitles) {
         return;
+    }
+
+    function paragraph(text) {
+        const element = document.createElement("p");
+        element.textContent = text;
+        return element;
+    }
+
+    function titleCard(book) {
+        const card = document.createElement("article");
+        card.className = "home-book-card";
+
+        const cover = document.createElement("div");
+        cover.className = "book-cover";
+
+        if (book.imageName) {
+            const image = document.createElement("img");
+            image.src = "Photos/" + encodeURIComponent(book.imageName);
+            image.alt = "Cover of " + book.title;
+            image.addEventListener("load", function () {
+                cover.classList.add("has-cover");
+            });
+            image.addEventListener("error", function () {
+                image.remove();
+            });
+            cover.append(image);
+        }
+
+        const title = document.createElement("h3");
+        const titleLink = document.createElement("a");
+        titleLink.href = "/catalog?q=" + encodeURIComponent(book.title);
+        titleLink.textContent = book.title;
+        title.append(titleLink);
+
+        const author = document.createElement("p");
+        author.textContent = book.author;
+
+        card.append(cover, title, author);
+
+        const metadata = book.checkoutCount === undefined
+            ? "Published " + book.publicationDate
+            : book.checkoutCount + (
+                book.checkoutCount === 1 ? " checkout" : " checkouts"
+            );
+
+        if (metadata) {
+            const detail = document.createElement("p");
+            detail.className = "home-book-detail";
+            detail.textContent = metadata;
+            card.append(detail);
+        }
+
+        return card;
+    }
+
+    function renderTitles(container, books, emptyMessage) {
+        if (books.length === 0) {
+            container.replaceChildren(paragraph(emptyMessage));
+            return;
+        }
+
+        container.replaceChildren(...books.map(titleCard));
+    }
+
+    async function loadTitles() {
+        try {
+            const response = await fetch("/api/items/home-titles");
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to load home page titles."
+                );
+            }
+
+            renderTitles(
+                popularTitles,
+                result.popular,
+                "No titles have been checked out yet."
+            );
+            renderTitles(
+                newTitles,
+                result.newest,
+                "No titles with publication dates are available."
+            );
+        } catch (error) {
+            console.error(error);
+            popularTitles.replaceChildren(
+                paragraph("Popular titles could not be loaded.")
+            );
+            newTitles.replaceChildren(
+                paragraph("New titles could not be loaded.")
+            );
+        }
     }
 
     function note(text, linkText, linkHref) {
@@ -106,6 +202,8 @@
 
         shelves.replaceChildren(...result.libraries.map(shelf));
     }
+
+    loadTitles();
 
     loadMiniLibraries().catch(function (error) {
         console.error(error);

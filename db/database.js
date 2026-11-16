@@ -51,6 +51,33 @@ export async function getBooks() {
     return rows;
 }
 
+export async function getHomeTitles() {
+    const [popularResult, newResult] = await Promise.all([
+        pool.query(`
+            SELECT b.book_id, b.title, b.author, b.image_name,
+                   COUNT(c.checkout_id) AS checkout_count
+            FROM book AS b
+            LEFT JOIN item_checkout AS c ON c.book_id = b.book_id
+            GROUP BY b.book_id, b.title, b.author, b.image_name
+            HAVING COUNT(c.checkout_id) > 0
+            ORDER BY checkout_count DESC, b.title, b.book_id
+            LIMIT 4
+        `),
+        pool.query(`
+            SELECT book_id, title, author, publication_date, image_name
+            FROM book
+            WHERE publication_date IS NOT NULL
+            ORDER BY publication_date DESC, book_id DESC
+            LIMIT 4
+        `)
+    ]);
+
+    return {
+        popular: popularResult[0],
+        newest: newResult[0]
+    };
+}
+
 export async function getBook(id) {
     const [rows] = await pool.query(`
         SELECT book.*,

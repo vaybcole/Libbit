@@ -145,6 +145,11 @@ h2 {
     gap: 20px;
 }
 
+.home-book-card {
+    min-width: 0;
+    text-align: center;
+}
+
 /* Placeholder book covers */
 .book-cover {
     width: 100%;
@@ -153,6 +158,46 @@ h2 {
     position: relative;
     background-color: white;
     overflow: hidden;
+}
+
+.book-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.book-cover.has-cover::before,
+.book-cover.has-cover::after {
+    display: none;
+}
+
+.home-book-card h3 {
+    margin: 8px 0 4px;
+    font-size: 14px;
+    font-weight: normal;
+    overflow-wrap: anywhere;
+}
+
+.home-book-card h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.home-book-card h3 a:hover,
+.home-book-card h3 a:focus-visible {
+    text-decoration: underline;
+}
+
+.home-book-card p {
+    margin: 0 0 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.home-book-card .home-book-detail {
+    color: #555;
+    font-size: 11px;
 }
 
 .book-cover::before,
@@ -256,6 +301,7 @@ footer {
     }
 
     .book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
 

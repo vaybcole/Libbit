@@ -5,19 +5,14 @@ import {
     deleteBook,
     getBook,
     getBooks,
+    getHomeTitles,
     updateBook
 } from "../db/database.js";
 
 const router = express.Router();
 
 function toItem(book) {
-    const publicationDate = book.publication_date instanceof Date
-        ? [
-            book.publication_date.getFullYear(),
-            String(book.publication_date.getMonth() + 1).padStart(2, "0"),
-            String(book.publication_date.getDate()).padStart(2, "0")
-        ].join("-")
-        : book.publication_date?.toString().slice(0, 10) ?? "";
+    const publicationDate = formatPublicationDate(book.publication_date);
 
     return {
         id: book.book_id,
@@ -31,6 +26,29 @@ function toItem(book) {
         rentalStatus: book.is_rented ? "Checked Out" : "Available",
         description: book.description,
         imageName: book.image_name
+    };
+}
+
+function formatPublicationDate(value) {
+    return value instanceof Date
+        ? [
+            value.getUTCFullYear(),
+            String(value.getUTCMonth() + 1).padStart(2, "0"),
+            String(value.getUTCDate()).padStart(2, "0")
+        ].join("-")
+        : value?.toString().slice(0, 10) ?? "";
+}
+
+function toHomeTitle(book) {
+    return {
+        id: book.book_id,
+        title: book.title,
+        author: book.author,
+        publicationDate: formatPublicationDate(book.publication_date),
+        imageName: book.image_name,
+        checkoutCount: book.checkout_count === undefined
+            ? undefined
+            : Number(book.checkout_count)
     };
 }
 
@@ -272,6 +290,19 @@ router.delete("/:id", requireLibrarian, async (req, res, next) => {
             });
         }
 
+        next(error);
+    }
+});
+
+router.get("/home-titles", async (req, res, next) => {
+    try {
+        const titles = await getHomeTitles();
+        return res.json({
+            success: true,
+            popular: titles.popular.map(toHomeTitle),
+            newest: titles.newest.map(toHomeTitle)
+        });
+    } catch (error) {
         next(error);
     }
 });
