@@ -84,12 +84,61 @@ export async function updateBook(id, title, author, genre, media_type, copy_num,
     return getBook(id);
 }
 
+// Delete a record. A record that is currently checked out is never
+// deleted; old (returned) checkout history is removed with the record.
 export async function deleteBook(id) {
-    const [result] = await pool.query(`
-        DELETE FROM book
-        WHERE book_id = ?
-    `, [id]);
-    return result.affectedRows > 0;
+    const connection = await pool.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // Lock the book so it cannot be checked out mid-delete.
+        const [books] = await connection.query(
+            "SELECT book_id FROM book WHERE book_id = ? FOR UPDATE",
+            [id]
+        );
+
+        if (books.length === 0) {
+            await connection.rollback();
+            return false;
+        }
+
+        const [active] = await connection.query(`
+            SELECT checkout_id
+            FROM item_checkout
+            WHERE book_id = ?
+              AND returned_at IS NULL
+        `, [id]);
+
+        if (active.length > 0) {
+            const error = new Error(
+                "This item is currently checked out to a patron and " +
+                "cannot be deleted. It can be deleted once it is returned."
+            );
+            error.status = 409;
+            throw error;
+        }
+
+        // Returned loans still reference the book, so clear them first.
+        await connection.query(
+            "DELETE FROM item_checkout WHERE book_id = ?",
+            [id]
+        );
+        await connection.query(
+            "DELETE FROM book WHERE book_id = ?",
+            [id]
+        );
+
+        await connection.commit();
+        return true;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+
+    } finally {
+        connection.release();
+    }
 }
 
 export async function checkInBook(accountId, bookId) {
@@ -327,6 +376,157 @@ export async function getAccountForLogin(email) {
     );
 
     return rows[0];
+}
+
+// ---------- Mini-libraries ----------
+
+function statusError(message, status) {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+}
+
+// Load mini-libraries (with their books) that belong to one account.
+async function fetchMiniLibraries(accountId, libraryId = null) {
+    const params = [accountId];
+    let filter = "";
+
+    if (libraryId !== null) {
+        filter = "AND library_id = ?";
+        params.push(libraryId);
+    }
+
+    const [libraries] = await pool.query(`
+        SELECT library_id, name, description
+        FROM mini_library
+        WHERE account_id = ? ${filter}
+        ORDER BY created_at, library_id
+    `, params);
+
+    if (libraries.length === 0) {
+        return [];
+    }
+
+    const [books] = await pool.query(`
+        SELECT mlb.library_id, b.book_id, b.title, b.author, b.image_name
+        FROM mini_library_book AS mlb
+        JOIN book AS b ON b.book_id = mlb.book_id
+        WHERE mlb.library_id IN (?)
+        ORDER BY mlb.added_at, b.title
+    `, [libraries.map((library) => library.library_id)]);
+
+    return libraries.map((library) => ({
+        id: library.library_id,
+        name: library.name,
+        description: library.description || "",
+        books: books
+            .filter((book) => book.library_id === library.library_id)
+            .map((book) => ({
+                id: book.book_id,
+                title: book.title,
+                author: book.author,
+                imageName: book.image_name
+            }))
+    }));
+}
+
+export async function getMiniLibraries(accountId) {
+    return fetchMiniLibraries(accountId);
+}
+
+export async function getMiniLibrary(accountId, libraryId) {
+    const libraries = await fetchMiniLibraries(accountId, libraryId);
+    return libraries[0] || null;
+}
+
+export async function createMiniLibrary(accountId, name, description) {
+    const [result] = await pool.query(`
+        INSERT INTO mini_library (account_id, name, description)
+        VALUES (?, ?, ?)
+    `, [accountId, name, description]);
+
+    return getMiniLibrary(accountId, result.insertId);
+}
+
+// Returns null when the library does not exist or is not the account's.
+export async function updateMiniLibrary(
+    accountId,
+    libraryId,
+    name,
+    description
+) {
+    const existing = await getMiniLibrary(accountId, libraryId);
+    if (!existing) {
+        return null;
+    }
+
+    await pool.query(`
+        UPDATE mini_library
+        SET name = ?, description = ?
+        WHERE library_id = ?
+          AND account_id = ?
+    `, [name, description, libraryId, accountId]);
+
+    return getMiniLibrary(accountId, libraryId);
+}
+
+export async function deleteMiniLibrary(accountId, libraryId) {
+    const [result] = await pool.query(`
+        DELETE FROM mini_library
+        WHERE library_id = ?
+          AND account_id = ?
+    `, [libraryId, accountId]);
+
+    return result.affectedRows > 0;
+}
+
+export async function addBookToMiniLibrary(accountId, libraryId, bookId) {
+    const library = await getMiniLibrary(accountId, libraryId);
+    if (!library) {
+        throw statusError("Mini-Library could not be found.", 404);
+    }
+
+    const book = await getBook(bookId);
+    if (!book) {
+        throw statusError("That book is not in the catalog.", 404);
+    }
+
+    try {
+        await pool.query(`
+            INSERT INTO mini_library_book (library_id, book_id)
+            VALUES (?, ?)
+        `, [libraryId, bookId]);
+    } catch (error) {
+        if (error.code === "ER_DUP_ENTRY") {
+            throw statusError(
+                `"${book.title}" is already in this mini-library.`,
+                409
+            );
+        }
+
+        throw error;
+    }
+
+    return getMiniLibrary(accountId, libraryId);
+}
+
+export async function removeBookFromMiniLibrary(
+    accountId,
+    libraryId,
+    bookId
+) {
+    const library = await getMiniLibrary(accountId, libraryId);
+    if (!library) {
+        throw statusError("Mini-Library could not be found.", 404);
+    }
+
+    const [result] = await pool.query(`
+        DELETE FROM mini_library_book
+        WHERE library_id = ?
+          AND book_id = ?
+    `, [libraryId, bookId]);
+
+    return result.affectedRows > 0;
 }
 
 export async function createSession(sessionTokenHash, accountId, expiresAt) {

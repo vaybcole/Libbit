@@ -43,6 +43,25 @@ CREATE TABLE item_checkout (
     FOREIGN KEY (book_id) REFERENCES book(book_id)
 );
 
+CREATE TABLE mini_library (
+    library_id INT PRIMARY KEY AUTO_INCREMENT,
+    account_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description VARCHAR(500),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    UNIQUE KEY one_name_per_account (account_id, name),
+    FOREIGN KEY (account_id) REFERENCES account(account_id) ON DELETE CASCADE
+);
+
+CREATE TABLE mini_library_book (
+    library_id INT NOT NULL,
+    book_id INT NOT NULL,
+    added_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (library_id, book_id),
+    FOREIGN KEY (library_id) REFERENCES mini_library(library_id) ON DELETE CASCADE,
+    FOREIGN KEY (book_id) REFERENCES book(book_id) ON DELETE CASCADE
+);
+
 INSERT INTO book (title, author, genre, media_type, publication_date, copy_num, series, description, image_name) VALUES
 ('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 'Hardcover', '1996-08-06', 1, 'A Song of Ice and Fire', 'The first book in the epic fantasy series.', 'game_of_thrones.jpg'),
 ('To Kill a Mockingbird', 'Harper Lee', 'Fiction', 'eBook', '1960-07-11', 1, 'Standalone', "A fictional event following a little girl and her father's court case in the Jim Crow South.", 'to_kill_a_mockingbird.jpg'),

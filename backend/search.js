@@ -105,7 +105,9 @@ function renderBooks() {
             )
         );
 
-        if (isLibrarianCatalog && isAvailable) {
+                // Librarians can edit or delete any record. The server refuses
+        // to delete an item that is checked out to a patron.
+        if (isLibrarianCatalog) {
             const editButton = createTextElement(
                 "button",
                 "record-button",
@@ -114,13 +116,57 @@ function renderBooks() {
 
             editButton.type = "button";
 
-            editButton.addEventListener("click", async () => {
+            editButton.addEventListener("click", () => {
                 // Redirect to the edit page for the selected book.
                 window.location.href = `../edit-record/index.html?id=${encodeURIComponent(book.id)}`;
             });
 
-            availabilityInfo.append(editButton);
+            const deleteButton = createTextElement(
+                "button",
+                "record-button",
+                "Delete Record"
+            );
 
+            deleteButton.type = "button";
+
+            deleteButton.addEventListener("click", async () => {
+                // Ask the librarian to confirm the deletion.
+                const confirmed = window.confirm(
+                    `Are you sure you want to permanently delete "${book.title}"?`
+                );
+
+                if (!confirmed) {
+                    return;
+                }
+
+                deleteButton.disabled = true;
+
+                try {
+                    const response = await fetch(
+                        `/api/items/${encodeURIComponent(book.id)}`,
+                        { method: "DELETE" }
+                    );
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            result.message || "Unable to delete record."
+                        );
+                    }
+
+                    window.alert(result.message);
+
+                    // Remove the deleted record from the catalog.
+                    books = books.filter((item) => item.id !== book.id);
+                    renderBooks();
+
+                } catch (error) {
+                    window.alert(error.message);
+                    deleteButton.disabled = false;
+                }
+            });
+
+            availabilityInfo.append(editButton, deleteButton);
         }
 
         if (isPatronCatalog && isAvailable) {

@@ -253,3 +253,10 @@
         max-width: 85px;
     }
 }
+
+/* Edit / Delete buttons stacked under the availability status */
+.book-availability .record-button {
+    display: block;
+    margin-bottom: 5px;
+    cursor: pointer;
+}

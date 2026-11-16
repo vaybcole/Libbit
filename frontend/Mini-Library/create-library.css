@@ -89,3 +89,28 @@
         padding: 18px;
     }
 }
+
+/* Description box and library picker */
+.library-form-group textarea,
+.library-form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #888;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+.library-form-group textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.record-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.library-form-group[hidden] {
+    display: none;
+}

@@ -131,40 +131,76 @@ function getRecordId(req, res) {
     return recordId;
 }
 
+// Labels used in edit messages, in the order they appear on the form.
+const EDIT_FIELDS = [
+    ["title", "title"],
+    ["mediaType", "media type"],
+    ["genre", "genre"],
+    ["series", "series"],
+    ["copyNumber", "copy"],
+    ["author", "author"],
+    ["publicationDate", "publication date"],
+    ["description", "description"],
+    ["imageName", "image name"]
+];
+const REQUIRED_EDIT_FIELDS = [
+    "title", "mediaType", "genre", "series", "copyNumber", "author",
+    "publicationDate"
+];
+
+function clean(value) {
+    if (value === undefined || value === null) return "";
+    return String(value).trim();
+}
+
+function isRealDate(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) &&
+        date.toISOString().slice(0, 10) === value;
+}
+
 router.put("/:id", requireLibrarian, async (req, res, next) => {
     const recordId = getRecordId(req, res);
     if (recordId === null) return;
 
-    const {
-        title,
-        mediaType,
-        genre,
-        series,
-        copyNumber,
-        author,
-        publicationDate,
-        description = "",
-        imageName = ""
-    } = req.body || {};
+    const body = req.body || {};
+    const record = {};
+    for (const [field] of EDIT_FIELDS) {
+        record[field] = clean(body[field]);
+    }
 
-    if (
-        !title || !mediaType || !genre || !series || !author ||
-        !publicationDate
-    ) {
+    // Scenario 2: say exactly which required fields are blank.
+    const missingFields = EDIT_FIELDS
+        .filter(([field]) =>
+            REQUIRED_EDIT_FIELDS.includes(field) && record[field] === "")
+        .map(([, label]) => label);
+
+    if (missingFields.length > 0) {
         return res.status(400).json({
             success: false,
-            message: "Please complete all required record fields."
+            message: `Missing required field(s): ${missingFields.join(", ")}.`
         });
     }
 
-    if (
-        typeof copyNumber !== "number" ||
-        !Number.isInteger(copyNumber) ||
-        copyNumber < 1
-    ) {
+    // Scenario 3: the copy count must be a non-negative whole number.
+    if (!/^\d+$/.test(record.copyNumber) ||
+        !Number.isSafeInteger(Number(record.copyNumber))) {
         return res.status(400).json({
             success: false,
-            message: "Copy number must be a positive whole number."
+            message: "Copy count must be a non-negative whole number. " +
+                `"${record.copyNumber}" is not valid - enter digits only ` +
+                "(for example 0, 1, or 12) and correct the entry before " +
+                "saving again."
+        });
+    }
+    record.copyNumber = Number(record.copyNumber);
+
+    if (!isRealDate(record.publicationDate)) {
+        return res.status(400).json({
+            success: false,
+            message: "Publication date must be a real date in the format " +
+                "YYYY-MM-DD. Correct the entry before saving again."
         });
     }
 
@@ -177,22 +213,32 @@ router.put("/:id", requireLibrarian, async (req, res, next) => {
             });
         }
 
+        const before = toItem(existingBook);
+        const changes = EDIT_FIELDS
+            .filter(([field]) =>
+                String(before[field] ?? "") !== String(record[field]))
+            .map(([, label]) => label);
+
         const book = await updateBook(
             recordId,
-            title,
-            author,
-            genre,
-            mediaType,
-            copyNumber,
-            publicationDate,
-            series,
-            description,
-            imageName
+            record.title,
+            record.author,
+            record.genre,
+            record.mediaType,
+            record.copyNumber,
+            record.publicationDate,
+            record.series,
+            record.description,
+            record.imageName
         );
 
         return res.json({
             success: true,
-            message: "Record updated successfully.",
+            message: changes.length > 0
+                ? `Record updated successfully. "${book.title}" - ` +
+                  `updated: ${changes.join(", ")}.`
+                : `Record saved. No changes were made to "${book.title}".`,
+            changes,
             item: toItem(book)
         });
     } catch (error) {
@@ -218,10 +264,11 @@ router.delete("/:id", requireLibrarian, async (req, res, next) => {
             message: "Record deleted successfully."
         });
     } catch (error) {
-        if (error.code === "ER_ROW_IS_REFERENCED_2") {
-            return res.status(409).json({
+        // The item is checked out to a patron, so it was not deleted.
+        if (error.status) {
+            return res.status(error.status).json({
                 success: false,
-                message: "This record cannot be deleted because it has checkout history."
+                message: error.message
             });
         }
 

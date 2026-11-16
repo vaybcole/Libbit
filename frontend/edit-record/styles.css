@@ -78,3 +78,41 @@
         min-height: 60vh;
     }
 }
+
+/* Save / delete / validation messages */
+#message {
+    max-width: 460px;
+    margin: 0 auto 20px;
+    padding: 0 15px;
+    text-align: center;
+    font-size: 14px;
+}
+
+#message[data-success="true"] {
+    color: #2e6b2e;
+}
+
+#message[data-success="false"] {
+    color: #b00020;
+}
+
+.delete-button {
+    display: block;
+    margin: 0 auto 18px;
+    padding: 7px 14px;
+    border: 1px solid #b00020;
+    background-color: white;
+    color: #b00020;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.delete-button:hover:not(:disabled) {
+    background-color: #fbe9ec;
+}
+
+.delete-button:disabled,
+.save-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="edit-library.css">
 
+    <script src="/backend/auth.js" defer></script>
     <script src="mini-library.js" defer></script>
 </head>
 <body>
@@ -37,9 +38,16 @@
 
         <h1>Edit Your Mini Library</h1>
 
-        <p>Change the name of your personal library!</p>
+        <p>Change the name or description of your personal library!</p>
 
         <form id="edit-library-form">
+
+            <!-- Shown when no library was chosen on the Mini Library page -->
+            <div class="library-form-group" id="library-picker-group" hidden>
+                <label for="library-picker">Which Mini Library?</label>
+
+                <select id="library-picker"></select>
+            </div>
 
             <div class="library-form-group">
                 <label for="library-name">Library Name</label>
@@ -48,11 +56,18 @@
                        placeholder="Enter a new library name" required>
             </div>
 
+            <div class="library-form-group">
+                <label for="library-description">Description</label>
+
+                <textarea id="library-description" maxlength="500"
+                    placeholder="What is this library about? (optional)"></textarea>
+            </div>
+
             <button type="submit" class="record-button">
-                Save Changes
+                Save 
             </button>
 
-            <p id="library-message"></p>
+            <p id="library-message" role="status"></p>
 
         </form>
 

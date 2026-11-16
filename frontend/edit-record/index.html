@@ -39,7 +39,7 @@
             <h1>Edit an Item</h1>
             <button type="button" class="delete-button" disabled>Delete Record</button>
 
-            <form id="itemForm">
+            <form id="itemForm" novalidate>
                 
                 <div class="form-group">
                     <label for="title">Title</label>
@@ -63,7 +63,7 @@
 
                 <div class="form-group">
                     <label for="copyNumber">Copy Number</label>
-                    <input id="copyNumber" name="copyNumber" type="number" min="1" step="1" required>
+                    <input id="copyNumber" name="copyNumber" type="text" inputmode="numeric" placeholder="Whole number, 0 or more" required>
                 </div>
                 
                 <div class="form-group">
@@ -78,7 +78,7 @@
 
                 <div class="form-group">
                     <label for="description">Description</label>
-                    <input id="description" name="description" maxlength="65,535">
+                    <input id="description" name="description" maxlength="65535">
                 </div>
 
                 <div class="form-group">

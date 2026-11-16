@@ -11,7 +11,7 @@
 
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="create-library.css">
-
+    <script src="/backend/auth.js" defer></script>
     <script src="mini-library.js" defer></script>
 </head>
 
@@ -39,7 +39,7 @@
         <h1>Create a Mini Library</h1>
         <p>Create a personal library for your favorite books!</p>
 
-        <form id="create-library-form">
+        <form id="create-library-form" novalidate>
 
             <div class="library-form-group">
                 <label for="library-name">Library Name:</label>
@@ -48,11 +48,19 @@
                     placeholder="Enter a library name" required>
             </div>
 
+
+            <div class="library-form-group">
+                <label for="library-description">Description:</label>
+
+                <textarea id="library-description" maxlength="500"
+                    placeholder="What is this library about? (optional)"></textarea>
+            </div>
+
             <button type="submit" class="record-button">
-                Create Library
+                Create Mini Library
             </button>
 
-            <p id="library-message"></p>
+            <p id="library-message" role="status"></p>
 
         </form>
 

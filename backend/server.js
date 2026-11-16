@@ -7,6 +7,7 @@ import addRecordRouter from "./add-record.js";
 import signupRouter from "./signup.js";
 import loginRouter from "./login.js";
 import loansRouter from "./loans.js";
+import miniLibraryRouter from "./mini-library-api.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -97,7 +98,8 @@ app.use("/api/items", addRecordRouter);
 app.use("/api/signup", signupRouter);
 app.use("/api/login", loginRouter);
 app.use("/api/loans", loansRouter);
-
+app.use("/api/mini-libraries", miniLibraryRouter);
+app.use("/api/mini-library", miniLibraryRouter);
 app.use((error, req, res, next) => {
     console.error(error);
     res.status(500).json({

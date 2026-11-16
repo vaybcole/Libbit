@@ -1,298 +1,513 @@
+/* Mini-Library pages: list, create, edit, view, and add books.
+   Mini-libraries are saved to the logged-in patron's account through
+   the /api/mini-libraries routes (backend/mini-library-api.js). */
 
-/* Get saved Mini Libraries */
-function getLibraries() {
-    let libraries = localStorage.getItem("miniLibraries");
+(function () {
 
-    if (libraries === null) {
-        return [];
+    const API = "/api/mini-libraries";
+    const MAX_NAME_LENGTH = 100;
+    const MAX_DESCRIPTION_LENGTH = 500;
+    const urlParameters = new URLSearchParams(window.location.search);
+
+
+    /* Send a request and return the JSON answer, or throw its message */
+    async function request(url, method, body) {
+        const options = { method: method || "GET" };
+
+        if (body !== undefined) {
+            options.headers = { "Content-Type": "application/json" };
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
+        let result = {};
+
+        try {
+            result = await response.json();
+        } catch (error) {
+            result = {};
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Something went wrong. Please try again."
+            );
+        }
+
+        return result;
     }
 
-    return JSON.parse(libraries);
-}
 
+    /* Show a success or error message on the page */
+    function showMessage(text, isSuccess) {
+        const message = document.getElementById("library-message");
 
-/* Display all Mini Libraries */
-function displayLibraries() {
-    let libraries = getLibraries();
-
-    let container = document.getElementById("libraries-container");
-
-    container.innerHTML = "";
-
-    if (libraries.length === 0) {
-        container.innerHTML = "<p>No Mini Libraries created yet.</p>";
-        return;
-    }
-
-    for (let i = 0; i < libraries.length; i++) {
-        let library = libraries[i];
-
-        let libraryCard = document.createElement("div");
-        libraryCard.className = "library-card";
-
-        let libraryName = document.createElement("h3");
-        libraryName.textContent = library.name;
-
-        let bookCount = document.createElement("p");
-        bookCount.textContent = (library.books || []).length + " books";
-
-        let openButton = document.createElement("a");
-        openButton.href = "library-view.html?id=" + i;
-        openButton.className = "record-button";
-        openButton.textContent = "Open Library";
-
-        let editButton = document.createElement("a");
-        editButton.href = "edit-library.html?id=" + i;
-        editButton.className = "record-button";
-        editButton.textContent = "Edit";
-
-        let deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-
-        deleteButton.addEventListener("click", function() {
-            deleteLibrary(i);
-        });
-
-        libraryCard.appendChild(libraryName);
-        libraryCard.appendChild(bookCount);
-        libraryCard.appendChild(openButton);
-        libraryCard.appendChild(editButton);
-        libraryCard.appendChild(deleteButton);
-
-        container.appendChild(libraryCard);
-    }
-}
-
-
-/* Delete a Mini Library */
-function deleteLibrary(index) {
-    let libraries = getLibraries();
-
-    let confirmDelete = confirm(
-        "Are you sure you want to delete this Mini Library?"
-    );
-
-    if (confirmDelete) {
-        libraries.splice(index, 1);
-
-        localStorage.setItem("miniLibraries", JSON.stringify(libraries));
-
-        displayLibraries();
-    }
-}
-
-
-/* Create a new Mini Library */
-let createForm = document.getElementById("create-library-form");
-
-if (createForm) {
-    createForm.addEventListener("submit", function(event) {
-
-        // Stop the page from refreshing
-        event.preventDefault();
-
-        // Get the library name
-        let libraryName = document.getElementById("library-name").value.trim();
-
-        // Check that the name is not empty
-        if (libraryName === "") {
-            document.getElementById("library-message").textContent =
-                "Please enter a library name.";
+        if (!message) {
             return;
         }
 
-        // Get the saved libraries
-        let libraries = getLibraries();
-
-        // Create the new library
-        let newLibrary = {
-            name: libraryName,
-            books: []
-        };
-
-        // Add the new library to the list
-        libraries.push(newLibrary);
-
-        // Save the updated list
-        localStorage.setItem("miniLibraries", JSON.stringify(libraries));
-
-        // Return to the Mini Library homepage
-        window.location.href = "index.html";
-    });
-}
+        message.textContent = text;
+        message.style.color = isSuccess ? "#2e6b2e" : "#b00020";
+    }
 
 
-/* Edit an existing Mini Library */
-let editForm = document.getElementById("edit-library-form");
+    function createElement(tagName, className, text) {
+        const element = document.createElement(tagName);
 
-if (editForm) {
+        if (className) {
+            element.className = className;
+        }
 
-    // Get the selected library number from the URL
-    let urlParameters = new URLSearchParams(window.location.search);
-    let libraryId = urlParameters.get("id");
-    let libraryIndex = Number(libraryId);
+        if (text !== undefined) {
+            element.textContent = text;
+        }
 
-    let libraries = getLibraries();
+        return element;
+    }
 
-    // Check if the selected library exists
-    if (libraryId === null ||
-        !Number.isInteger(libraryIndex) ||
-        libraryIndex < 0 ||
-        libraryIndex >= libraries.length) {
 
-        document.getElementById("library-message").textContent =
-            "Mini Library could not be found.";
+    /* Verify the name and description before saving.
+       Returns the cleaned values, or null after showing the problem. */
+    function readLibraryForm() {
+        const name = document.getElementById("library-name").value.trim();
+        const description =
+            document.getElementById("library-description").value.trim();
 
-        editForm.querySelector("button").disabled = true;
+        if (name === "") {
+            showMessage("Missing required field(s): name.", false);
+            return null;
+        }
 
-    } else {
+        if (name.length > MAX_NAME_LENGTH) {
+            showMessage(
+                `Name must be ${MAX_NAME_LENGTH} characters or fewer.`,
+                false
+            );
+            return null;
+        }
 
-        // Display the current library name
-        document.getElementById("library-name").value =
-            libraries[libraryIndex].name;
+        if (description.length > MAX_DESCRIPTION_LENGTH) {
+            showMessage(
+                "Description must be " +
+                `${MAX_DESCRIPTION_LENGTH} characters or fewer.`,
+                false
+            );
+            return null;
+        }
 
-        // Save the updated library name
-        editForm.addEventListener("submit", function(event) {
+        return { name: name, description: description };
+    }
 
+
+    /* Show the message, then return to the Mini Library page */
+    function finishAndReturn(text, button) {
+        showMessage(text, true);
+        button.disabled = true;
+
+        setTimeout(function () {
+            window.location.href = "index.html";
+        }, 2000);
+    }
+
+
+    /* ---------- Mini Library main page ---------- */
+
+    async function displayLibraries() {
+        const container = document.getElementById("libraries-container");
+
+        container.replaceChildren(createElement("p", "", "Loading..."));
+
+        let libraries;
+
+        try {
+            libraries = (await request(API)).libraries;
+        } catch (error) {
+            container.replaceChildren(createElement("p", "", error.message));
+            return;
+        }
+
+        container.replaceChildren();
+
+        if (libraries.length === 0) {
+            container.append(
+                createElement("p", "", "No Mini Libraries created yet.")
+            );
+            return;
+        }
+
+        for (const library of libraries) {
+            const libraryCard = createElement("div", "library-card");
+
+            const openButton = createElement(
+                "a", "record-button", "Open Library"
+            );
+            openButton.href = "library-view.html?id=" + library.id;
+
+            const editButton = createElement("a", "record-button", "Edit");
+            editButton.href = "edit-library.html?id=" + library.id;
+
+            const deleteButton = createElement(
+                "button", "record-button", "Delete"
+            );
+            deleteButton.type = "button";
+
+            deleteButton.addEventListener("click", async function () {
+                const confirmDelete = confirm(
+                    `Are you sure you want to delete "${library.name}"?`
+                );
+
+                if (!confirmDelete) {
+                    return;
+                }
+
+                try {
+                    const result = await request(
+                        API + "/" + library.id, "DELETE"
+                    );
+
+                    await displayLibraries();
+                    showMessage(result.message, true);
+                } catch (error) {
+                    showMessage(error.message, false);
+                }
+            });
+
+            const bookTotal = library.books.length;
+
+            libraryCard.append(
+                createElement("h3", "", library.name),
+                createElement(
+                    "p", "library-description",
+                    library.description || "No description yet."
+                ),
+                createElement(
+                    "p", "",
+                    bookTotal + (bookTotal === 1 ? " book" : " books")
+                ),
+                openButton,
+                editButton,
+                deleteButton
+            );
+
+            container.append(libraryCard);
+        }
+    }
+
+
+    /* ---------- Create a Mini Library ---------- */
+
+    function setUpCreateForm(createForm) {
+        createForm.addEventListener("submit", async function (event) {
+
+            // Stop the page from refreshing
             event.preventDefault();
 
-            let newName = document.getElementById("library-name").value.trim();
+            const library = readLibraryForm();
 
-            if (newName === "") {
-                document.getElementById("library-message").textContent =
-                    "Please enter a library name.";
+            if (library === null) {
                 return;
             }
 
-            libraries[libraryIndex].name = newName;
+            try {
+                const result = await request(API, "POST", library);
 
-            localStorage.setItem("miniLibraries", JSON.stringify(libraries));
-
-            window.location.href = "index.html";
+                finishAndReturn(
+                    result.message,
+                    createForm.querySelector("button[type='submit']")
+                );
+            } catch (error) {
+                showMessage(error.message, false);
+            }
         });
     }
-}
 
 
-/* Display books inside a Mini Library */
-function displayLibraryBooks() {
+    /* ---------- Edit a Mini Library ---------- */
 
-    let urlParameters = new URLSearchParams(window.location.search);
-    let libraryId = urlParameters.get("id");
-    let libraryIndex = Number(libraryId);
+    async function setUpEditForm(editForm) {
+        const saveButton = editForm.querySelector("button[type='submit']");
+        const pickerGroup = document.getElementById("library-picker-group");
+        const picker = document.getElementById("library-picker");
+        let libraries = [];
+        let selectedLibrary = null;
 
-    let libraries = getLibraries();
+        function selectLibrary(libraryId) {
+            selectedLibrary = libraries.find(function (library) {
+                return String(library.id) === String(libraryId);
+            }) || null;
 
-    let libraryName = document.getElementById("library-name");
-    let booksContainer = document.getElementById("books-container");
-    let addBookLink = document.getElementById("add-book-link");
+            document.getElementById("library-name").value =
+                selectedLibrary ? selectedLibrary.name : "";
+            document.getElementById("library-description").value =
+                selectedLibrary ? selectedLibrary.description : "";
+            saveButton.disabled = selectedLibrary === null;
+        }
 
-    // Check if the selected library exists
-    if (libraryId === null ||
-        !Number.isInteger(libraryIndex) ||
-        libraryIndex < 0 ||
-        libraryIndex >= libraries.length) {
+        saveButton.disabled = true;
 
-        libraryName.textContent = "Mini Library Not Found";
-        booksContainer.innerHTML =
-            "<p>This Mini Library could not be found.</p>";
+        try {
+            libraries = (await request(API)).libraries;
+        } catch (error) {
+            showMessage(error.message, false);
+            return;
+        }
 
-        addBookLink.style.display = "none";
-        return;
-    }
+        if (libraries.length === 0) {
+            showMessage(
+                "You have no Mini Libraries to edit yet. Create one first!",
+                false
+            );
+            return;
+        }
 
-    // Get the selected library
-    let library = libraries[libraryIndex];
+        const requestedId = urlParameters.get("id");
 
-    // Display the library name
-    libraryName.textContent = library.name;
+        if (requestedId === null) {
+            // Opened from "Edit a Mini Library": let the patron choose.
+            for (const library of libraries) {
+                const option = createElement("option", "", library.name);
+                option.value = library.id;
+                picker.append(option);
+            }
 
-    // Set the Add Book link
-    addBookLink.href = "add-book.html?libraryId=" + libraryIndex;
+            pickerGroup.hidden = false;
+            picker.addEventListener("change", function () {
+                showMessage("", true);
+                selectLibrary(picker.value);
+            });
+            selectLibrary(picker.value);
+        } else {
+            selectLibrary(requestedId);
 
-    // Clear the books container
-    booksContainer.innerHTML = "";
+            if (selectedLibrary === null) {
+                showMessage("Mini Library could not be found.", false);
+                return;
+            }
+        }
 
-    // Display a message if there are no books
-    if (!library.books || library.books.length === 0) {
-        booksContainer.innerHTML = "<p>No books added yet.</p>";
-        return;
-    }
+        editForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
 
-    // Display each book
-    for (let i = 0; i < library.books.length; i++) {
+            if (selectedLibrary === null) {
+                return;
+            }
 
-        let book = library.books[i];
+            const library = readLibraryForm();
 
-        let bookCard = document.createElement("div");
-        bookCard.className = "book-card";
+            if (library === null) {
+                return;
+            }
 
-        let bookInfo = document.createElement("div");
+            try {
+                const result = await request(
+                    API + "/" + selectedLibrary.id, "PUT", library
+                );
 
-        let bookTitle = document.createElement("h3");
-        bookTitle.textContent = book.title;
-
-        let bookAuthor = document.createElement("p");
-        bookAuthor.textContent = "By " + book.author;
-
-        let bookActions = document.createElement("div");
-        bookActions.className = "book-actions";
-
-        let editButton = document.createElement("a");
-        editButton.href = "edit-book.html?libraryId=" +
-            libraryIndex + "&bookId=" + i;
-        editButton.textContent = "Edit";
-
-        let deleteButton = document.createElement("button");
-        deleteButton.textContent = "Delete";
-
-        deleteButton.addEventListener("click", function() {
-            deleteBook(libraryIndex, i);
+                finishAndReturn(result.message, saveButton);
+            } catch (error) {
+                showMessage(error.message, false);
+            }
         });
-
-        // Add the book information
-        bookInfo.appendChild(bookTitle);
-        bookInfo.appendChild(bookAuthor);
-
-        // Add the buttons
-        bookActions.appendChild(editButton);
-        bookActions.appendChild(deleteButton);
-
-        bookCard.appendChild(bookInfo);
-        bookCard.appendChild(bookActions);
-
-        booksContainer.appendChild(bookCard);
     }
-}
 
 
-/* Delete a book from a Mini Library */
-function deleteBook(libraryIndex, bookIndex) {
+    /* ---------- Books inside a Mini Library ---------- */
 
-    let confirmDelete = confirm(
-        "Are you sure you want to delete this book?"
-    );
+    async function displayLibraryBooks() {
+        const libraryId = urlParameters.get("id");
+        const libraryName = document.getElementById("library-name");
+        const libraryDescription =
+            document.getElementById("library-description");
+        const booksContainer = document.getElementById("books-container");
+        const addBookLink = document.getElementById("add-book-link");
+        let library;
 
-    if (confirmDelete) {
+        try {
+            if (libraryId === null) {
+                throw new Error("This Mini Library could not be found.");
+            }
 
-        let libraries = getLibraries();
+            library = (await request(
+                API + "/" + encodeURIComponent(libraryId)
+            )).library;
+        } catch (error) {
+            libraryName.textContent = "Mini Library Not Found";
+            libraryDescription.textContent = "";
+            booksContainer.replaceChildren(
+                createElement("p", "", error.message)
+            );
+            addBookLink.style.display = "none";
+            return;
+        }
 
-        libraries[libraryIndex].books.splice(bookIndex, 1);
+        libraryName.textContent = library.name;
+        libraryDescription.textContent = library.description ||
+            "Here are the books in your collection!";
+        addBookLink.href = "add-book.html?libraryId=" + library.id;
 
-        localStorage.setItem("miniLibraries", JSON.stringify(libraries));
+        booksContainer.replaceChildren();
 
+        if (library.books.length === 0) {
+            booksContainer.append(
+                createElement("p", "", "No books added yet.")
+            );
+            return;
+        }
+
+        for (const book of library.books) {
+            const bookCard = createElement("div", "book-card");
+            const bookInfo = createElement("div");
+            const bookActions = createElement("div", "book-actions");
+            const removeButton = createElement("button", "", "Remove");
+
+            removeButton.type = "button";
+
+            removeButton.addEventListener("click", async function () {
+                const confirmDelete = confirm(
+                    `Remove "${book.title}" from this Mini Library?`
+                );
+
+                if (!confirmDelete) {
+                    return;
+                }
+
+                try {
+                    await request(
+                        API + "/" + library.id + "/books/" + book.id,
+                        "DELETE"
+                    );
+                    await displayLibraryBooks();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+
+            bookInfo.append(
+                createElement("h3", "", book.title),
+                createElement("p", "", "By " + book.author)
+            );
+            bookActions.append(removeButton);
+            bookCard.append(bookInfo, bookActions);
+            booksContainer.append(bookCard);
+        }
+    }
+
+
+    /* ---------- Add catalog books to a Mini Library ---------- */
+
+    async function setUpAddBook(results) {
+        const libraryId = urlParameters.get("libraryId");
+        const searchInput = document.getElementById("book-search");
+        const backLink = document.querySelector(".back-link");
+        let library;
+        let catalog;
+
+        try {
+            if (libraryId === null) {
+                throw new Error(
+                    "Open one of your Mini Libraries first, then choose " +
+                    "Add a Book."
+                );
+            }
+
+            library = (await request(
+                API + "/" + encodeURIComponent(libraryId)
+            )).library;
+            catalog = await request("/api/items");
+        } catch (error) {
+            results.replaceChildren(createElement("p", "", error.message));
+            searchInput.disabled = true;
+            return;
+        }
+
+        backLink.href = "library-view.html?id=" + library.id;
+        document.getElementById("add-book-heading").textContent =
+            `Add Books to "${library.name}"`;
+
+        function renderResults() {
+            const query = searchInput.value.trim().toLowerCase();
+            const matches = catalog.filter(function (book) {
+                return (book.title + " " + book.author)
+                    .toLowerCase()
+                    .includes(query);
+            });
+
+            results.replaceChildren();
+
+            if (matches.length === 0) {
+                results.append(
+                    createElement("p", "", "No matching books found.")
+                );
+                return;
+            }
+
+            for (const book of matches) {
+                const row = createElement("div", "book-result");
+                const info = createElement("div");
+                const alreadyAdded = library.books.some(function (added) {
+                    return added.id === book.id;
+                });
+                const addButton = createElement(
+                    "button", "", alreadyAdded ? "Added" : "Add"
+                );
+
+                addButton.type = "button";
+                addButton.disabled = alreadyAdded;
+
+                addButton.addEventListener("click", async function () {
+                    addButton.disabled = true;
+
+                    try {
+                        library = (await request(
+                            API + "/" + library.id + "/books",
+                            "POST",
+                            { bookId: book.id }
+                        )).library;
+                        renderResults();
+                    } catch (error) {
+                        alert(error.message);
+                        addButton.disabled = false;
+                    }
+                });
+
+                info.append(
+                    createElement("h3", "", book.title),
+                    createElement("p", "", "By " + book.author)
+                );
+                row.append(info, addButton);
+                results.append(row);
+            }
+        }
+
+        searchInput.addEventListener("input", renderResults);
+        renderResults();
+    }
+
+
+    /* ---------- Run the part that matches the current page ---------- */
+
+    const createForm = document.getElementById("create-library-form");
+    const editForm = document.getElementById("edit-library-form");
+    const bookResults = document.getElementById("book-results");
+
+    if (document.getElementById("libraries-container")) {
+        displayLibraries();
+    }
+
+    if (createForm) {
+        setUpCreateForm(createForm);
+    }
+
+    if (editForm) {
+        setUpEditForm(editForm);
+    }
+
+    if (document.getElementById("books-container")) {
         displayLibraryBooks();
     }
-}
 
+    if (bookResults) {
+        setUpAddBook(bookResults);
+    }
 
-/* Display libraries when the homepage loads */
-if (document.getElementById("libraries-container")) {
-    displayLibraries();
-}
-
-
-/* Display books when the Library View page loads */
-if (document.getElementById("books-container")) {
-    displayLibraryBooks();
-}
+})();

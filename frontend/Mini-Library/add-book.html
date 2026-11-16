@@ -5,10 +5,15 @@
 <html lang="en">
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Books - Libbit</title>
 
-<link rel="stylesheet" href="../styles.css">
-<link rel="stylesheet" href="add-book.css">
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="add-book.css">
 
+    <script src="/backend/auth.js" defer></script>
+    <script src="mini-library.js" defer></script>
 </head>
 
 <body>
@@ -31,7 +36,7 @@
 
     <main class="add-book-container">
 
-        <h1>Add Books to Your Mini Library</h1>
+        <h1 id="add-book-heading">Add Books to Your Mini Library</h1>
 
         <p>Search the catalog to find books for your collection!</p>
 
@@ -47,7 +52,7 @@
             <p>Books will appear here.</p>
         </section>
 
-        <a href="library-view.html" class="back-link">
+        <a href="index.html" class="back-link">
             Back to Mini Library
         </a>
 

@@ -65,20 +65,59 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
-    message.textContent = "Saving record...";
-    message.removeAttribute("data-success");
+        message.removeAttribute("data-success");
 
+    const value = (field) => form.elements.namedItem(field).value.trim();
     const item = {
-        title: form.elements.namedItem("title").value,
-        mediaType: form.elements.namedItem("mediaType").value,
-        genre: form.elements.namedItem("genre").value,
-        series: form.elements.namedItem("series").value,
-        copyNumber: Number(form.elements.namedItem("copyNumber").value),
-        author: form.elements.namedItem("author").value,
-        publicationDate: form.elements.namedItem("publicationDate").value,
-        description: form.elements.namedItem("description").value,
-        imageName: form.elements.namedItem("imageName").value
+        title: value("title"),
+        mediaType: value("mediaType"),
+        genre: value("genre"),
+        series: value("series"),
+        // Sent as typed so the copy count can be checked properly.
+        copyNumber: value("copyNumber"),
+        author: value("author"),
+        publicationDate: value("publicationDate"),
+        description: value("description"),
+        imageName: value("imageName")
     };
+
+    // Stop the save and say which required field(s) are blank.
+    const requiredFields = [
+        ["title", "title"],
+        ["mediaType", "media type"],
+        ["genre", "genre"],
+        ["series", "series"],
+        ["copyNumber", "copy"],
+        ["author", "author"],
+        ["publicationDate", "publication date"]
+    ];
+    const missingFields = requiredFields
+        .filter(([field]) => item[field] === "")
+        .map(([, label]) => label);
+
+    if (missingFields.length > 0) {
+        showError(
+            new Error(`Missing required field(s): ${missingFields.join(", ")}.`),
+            "Unable to save record."
+        );
+        return;
+    }
+
+    // Stop the save when the copy count is negative or not a number.
+    if (!/^\d+$/.test(item.copyNumber)) {
+        showError(
+            new Error(
+                "Copy count must be a non-negative whole number. " +
+                `"${item.copyNumber}" is not valid - enter digits only ` +
+                "(for example 0, 1, or 12) and correct the entry before " +
+                "saving again."
+            ),
+            "Unable to save record."
+        );
+        return;
+    }
+
+    message.textContent = "Saving record...";
 
     try {
         const response = await fetch(`/api/items/${encodeURIComponent(recordId)}`, {
