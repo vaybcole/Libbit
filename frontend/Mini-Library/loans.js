@@ -35,9 +35,9 @@ async function loadLoans() {
         // Create a card for each borrowed book.
         for (const loan of result.loans) {
             const card = document.createElement("article");
-            card.className = "catalog-book";
+            card.className = "loan-card";
 
-            const title = document.createElement("h2");
+            const title = document.createElement("h3");
             title.textContent = loan.title;
 
             const due = document.createElement("p");
@@ -57,6 +57,7 @@ async function loadLoans() {
             // Create the Check In button.
             const button = document.createElement("button");
 
+            button.className = "record-button";
             button.type = "button";
             button.textContent = "Check In";
 

@@ -16,7 +16,7 @@
     <script src="mini-library.js" defer></script>
 
     <script src="/backend/auth.js" defer></script>
-    <script src="/backend/mini-library.js" defer></script>
+    <script src="loans.js" defer></script>
 
 
 </head>
@@ -47,13 +47,6 @@
             <h1>Welcome to your library away from home!</h1>
         </section>
 
-        <!-- Borrowed Books -->
-        <p id="loan-count" role="status"></p>
-
-        <section id="loans-container" aria-label="Borrowed books">
-            <p>Loading your borrowed books...</p>
-        </section>
-
         <!-- Library Actions -->
         
         <div class="library-actions">
@@ -76,6 +69,14 @@
             <p>No Mini Libraries created yet.</p>
         </section>
 
+        <section class="loans-section" aria-labelledby="loans-heading">
+            <h2 id="loans-heading">Books Checked Out</h2>
+            <p id="loan-count" role="status"></p>
+            <div id="loans-container" class="loans-container"
+                 aria-label="Borrowed books">
+                <p>Loading your borrowed books...</p>
+            </div>
+        </section>
 
     </main>
 

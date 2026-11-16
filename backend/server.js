@@ -65,13 +65,6 @@ app.get("/backend/edit-record.js", (req, res, next) => {
     res.sendFile(path.join(backendDirectory, "edit-record.js"), next);
 });
 
-app.get("/backend/mini-library.js", (req, res, next) => {
-    res.sendFile(
-        path.join(backendDirectory, "mini-library.js"),
-        next
-    );
-});
-
 app.get("/catalog", (req, res) => {
     const catalogPage = req.session.account?.role === "librarian"
         ? "Librarian_index.html"
