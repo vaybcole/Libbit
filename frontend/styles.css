@@ -153,6 +153,7 @@ h2 {
 /* Placeholder book covers */
 .book-cover {
     width: 100%;
+    max-width: 1000px;
     aspect-ratio: 3 / 4;
     border: 1px solid #555;
     position: relative;
