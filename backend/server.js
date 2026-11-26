@@ -13,6 +13,9 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const sessionSecret = process.env.SESSION_SECRET ||
     randomBytes(32).toString("hex");
+const secureSessionCookie = process.env.SESSION_COOKIE_SECURE === "true" ||
+    (process.env.SESSION_COOKIE_SECURE !== "false" &&
+        process.env.NODE_ENV === "production");
 const backendDirectory = fileURLToPath(new URL("./", import.meta.url));
 const publicDirectory = fileURLToPath(new URL("./public/", import.meta.url));
 const frontendDirectory = fileURLToPath(new URL("../frontend/", import.meta.url));
@@ -52,7 +55,7 @@ app.use(session({
     cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.NODE_ENV === "production"
+        secure: secureSessionCookie
     }
 }));
 app.get("/backend/auth.js", (req, res, next) => {
