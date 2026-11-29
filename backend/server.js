@@ -67,6 +67,9 @@ app.get("/backend/search.js", (req, res, next) => {
 app.get("/backend/edit-record.js", (req, res, next) => {
     res.sendFile(path.join(backendDirectory, "edit-record.js"), next);
 });
+app.get("/backend/dashboard.js", (req, res, next) => {
+    res.sendFile(path.join(backendDirectory, "dashboard.js"), next);
+});
 
 app.get("/catalog", (req, res) => {
     const catalogPage = req.session.account?.role === "librarian"

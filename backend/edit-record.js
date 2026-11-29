@@ -1,5 +1,5 @@
-const form = document.getElementById("itemForm");
-const message = document.getElementById("message");
+const form = document.querySelector("#itemForm");
+const message = document.querySelector("#message");
 const saveButton = form.querySelector(".save-button");
 const deleteButton = document.querySelector(".delete-button");
 const recordId = new URLSearchParams(window.location.search).get("id");

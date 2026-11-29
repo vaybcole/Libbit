@@ -1,6 +1,6 @@
-const searchInput = document.getElementById("book-search");
-const filterSelect = document.getElementById("book-filter");
-const results = document.getElementById("catalog-results");
+const searchInput = document.querySelector("#book-search");
+const filterSelect = document.querySelector("#book-filter");
+const results = document.querySelector("#catalog-results");
 const searchParams = new URLSearchParams(window.location.search);
 const isPatronCatalog = window.location.pathname
     .toLowerCase()

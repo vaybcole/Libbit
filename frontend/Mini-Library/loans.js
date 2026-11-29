@@ -1,8 +1,12 @@
-const loansContainer = document.getElementById("loans-container");
-const loanCount = document.getElementById("loan-count");
-
 // Display all books borrowed by the logged-in patron.
 async function loadLoans() {
+    const loansContainer = document.querySelector("#loans-container");
+    const loanCount = document.querySelector("#loan-count");
+
+    if (!loansContainer || !loanCount) {
+        return;
+    }
+
     loansContainer.textContent = "Loading your borrowed books...";
 
     try {
@@ -122,4 +126,4 @@ async function loadLoans() {
     }
 }
 
-loadLoans();
+window.loadPatronLoans = loadLoans;

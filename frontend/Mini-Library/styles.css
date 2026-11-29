@@ -131,13 +131,6 @@ p  {
     object-fit: cover;
 }
 
-/* Loan count */
-#loan-count {
-    text-align: center;
-    font-size: 13px;
-    margin: 5px 0;
-}
-
 /* Empty library message */
 .mini-books p {
     text-align: center;
@@ -194,8 +187,7 @@ p  {
     padding: 10px 0 20px;
 }
 
-.library-card,
-.loan-card {
+.library-card {
     width: 240px;
     max-width: 100%;
     padding: 15px;
@@ -205,8 +197,7 @@ p  {
     box-sizing: border-box;
 }
 
-.library-card h3,
-.loan-card h3 {
+.library-card h3 {
     font-size: 18px;
     font-weight: normal;
     font-style: italic;
@@ -214,15 +205,13 @@ p  {
     overflow-wrap: anywhere;
 }
 
-.library-card p,
-.loan-card p {
+.library-card p {
     font-size: 13px;
     margin: 0 0 10px;
     overflow-wrap: anywhere;
 }
 
-.library-card .record-button,
-.loan-card .record-button {
+.library-card .record-button {
     margin: 2px;
     cursor: pointer;
     font-family: inherit;
@@ -231,18 +220,4 @@ p  {
 #library-message {
     font-size: 14px;
     min-height: 18px;
-}
-
-.loans-section {
-    margin-top: 20px;
-    padding-top: 1px;
-    border-top: 2px solid #888;
-}
-
-.loans-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 15px;
-    padding: 10px 0 20px;
 }

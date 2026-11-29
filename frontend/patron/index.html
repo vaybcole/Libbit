@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patron Dashboard - Libbit</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="/backend/auth.js" defer></script>
+    <script src="../mini-library/loans.js" defer></script>
+    <script src="/backend/dashboard.js" defer></script>
+</head>
+<body>
+    <header>
+        <a href="../index.html" class="logo">
+            <img src="../Photos/Libbit_Logo.png" alt="Libbit Logo" width="200">
+        </a>
+        <img src="../Photos/Libbit_Frog.png" alt="Libbit Frog" class="frog-logo" width="200">
+        <a href="../login/index.html" class="login">Login</a>
+    </header>
+
+    <nav>
+        <a href="../index.html">Home</a>
+        <a href="/catalog">Catalog</a>
+        <a href="../mini-library/index.html">Mini Library</a>
+    </nav>
+
+    <main class="patron-dashboard">
+        <section class="dashboard-welcome" aria-labelledby="dashboard-heading">
+            <h1 id="dashboard-heading">Dashboard</h1>
+            <p id="dashboard-message" role="status">Loading your account...</p>
+        </section>
+
+        <section class="profile-section" aria-labelledby="profile-heading">
+            <h2 id="profile-heading">Your Profile</h2>
+            <button type="button" class="record-button" id="customize-profile"
+                    aria-expanded="false" aria-controls="profile-options">
+                Customize Profile
+            </button>
+            <div id="profile-options" class="profile-options" hidden>
+                <h3>Choose your profile image</h3>
+                <div id="profile-images" class="profile-images"></div>
+                <p id="profile-message" role="status"></p>
+            </div>
+        </section>
+
+        <section class="loans-section" aria-labelledby="loans-heading">
+            <h2 id="loans-heading">Books Checked Out</h2>
+            <p id="loan-count" role="status"></p>
+            <div id="loans-container" class="loans-container"
+                 aria-label="Borrowed books">
+                <p>Loading your borrowed books...</p>
+            </div>
+        </section>
+
+        <section class="account-actions" aria-label="Account actions">
+            <button type="button" class="record-button" id="logout-button">
+                Log Out
+            </button>
+        </section>
+    </main>
+
+    <footer>
+        <img src="../Photos/Frog_jumping.png" alt="Frogs jumping footer" class="footer-frog">
+    </footer>
+</body>
+</html>

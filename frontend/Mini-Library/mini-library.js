@@ -40,7 +40,7 @@
 
     /* Show a success or error message on the page */
     function showMessage(text, isSuccess) {
-        const message = document.getElementById("library-message");
+        const message = document.querySelector("#library-message");
 
         if (!message) {
             return;
@@ -69,9 +69,9 @@
     /* Verify the name and description before saving.
        Returns the cleaned values, or null after showing the problem. */
     function readLibraryForm() {
-        const name = document.getElementById("library-name").value.trim();
+        const name = document.querySelector("#library-name").value.trim();
         const description =
-            document.getElementById("library-description").value.trim();
+            document.querySelector("#library-description").value.trim();
 
         if (name === "") {
             showMessage("Missing required field(s): name.", false);
@@ -113,7 +113,7 @@
     /* ---------- Mini Library main page ---------- */
 
     async function displayLibraries() {
-        const container = document.getElementById("libraries-container");
+        const container = document.querySelector("#libraries-container");
 
         container.replaceChildren(createElement("p", "", "Loading..."));
 
@@ -226,8 +226,8 @@
 
     async function setUpEditForm(editForm) {
         const saveButton = editForm.querySelector("button[type='submit']");
-        const pickerGroup = document.getElementById("library-picker-group");
-        const picker = document.getElementById("library-picker");
+        const pickerGroup = document.querySelector("#library-picker-group");
+        const picker = document.querySelector("#library-picker");
         let libraries = [];
         let selectedLibrary = null;
 
@@ -236,9 +236,9 @@
                 return String(library.id) === String(libraryId);
             }) || null;
 
-            document.getElementById("library-name").value =
+            document.querySelector("#library-name").value =
                 selectedLibrary ? selectedLibrary.name : "";
-            document.getElementById("library-description").value =
+            document.querySelector("#library-description").value =
                 selectedLibrary ? selectedLibrary.description : "";
             saveButton.disabled = selectedLibrary === null;
         }
@@ -315,11 +315,11 @@
 
     async function displayLibraryBooks() {
         const libraryId = urlParameters.get("id");
-        const libraryName = document.getElementById("library-name");
+        const libraryName = document.querySelector("#library-name");
         const libraryDescription =
-            document.getElementById("library-description");
-        const booksContainer = document.getElementById("books-container");
-        const addBookLink = document.getElementById("add-book-link");
+            document.querySelector("#library-description");
+        const booksContainer = document.querySelector("#books-container");
+        const addBookLink = document.querySelector("#add-book-link");
         let library;
 
         try {
@@ -397,7 +397,7 @@
 
     async function setUpAddBook(results) {
         const libraryId = urlParameters.get("libraryId");
-        const searchInput = document.getElementById("book-search");
+        const searchInput = document.querySelector("#book-search");
         const backLink = document.querySelector(".back-link");
         let library;
         let catalog;
@@ -421,7 +421,7 @@
         }
 
         backLink.href = "library-view.html?id=" + library.id;
-        document.getElementById("add-book-heading").textContent =
+        document.querySelector("#add-book-heading").textContent =
             `Add Books to "${library.name}"`;
 
         function renderResults() {
@@ -486,11 +486,11 @@
 
     /* ---------- Run the part that matches the current page ---------- */
 
-    const createForm = document.getElementById("create-library-form");
-    const editForm = document.getElementById("edit-library-form");
-    const bookResults = document.getElementById("book-results");
+    const createForm = document.querySelector("#create-library-form");
+    const editForm = document.querySelector("#edit-library-form");
+    const bookResults = document.querySelector("#book-results");
 
-    if (document.getElementById("libraries-container")) {
+    if (document.querySelector("#libraries-container")) {
         displayLibraries();
     }
 
@@ -502,7 +502,7 @@
         setUpEditForm(editForm);
     }
 
-    if (document.getElementById("books-container")) {
+    if (document.querySelector("#books-container")) {
         displayLibraryBooks();
     }
 

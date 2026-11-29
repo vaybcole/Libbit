@@ -2,9 +2,9 @@
 
 (function () {
 
-    const shelves = document.getElementById("home-mini-libraries");
-    const popularTitles = document.getElementById("popular-titles");
-    const newTitles = document.getElementById("new-titles");
+    const shelves = document.querySelector("#home-mini-libraries");
+    const popularTitles = document.querySelector("#popular-titles");
+    const newTitles = document.querySelector("#new-titles");
 
     if (!shelves || !popularTitles || !newTitles) {
         return;

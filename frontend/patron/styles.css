@@ -1,0 +1,143 @@
+.patron-dashboard {
+    width: 95%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px 0;
+}
+
+.dashboard-welcome,
+.profile-section {
+    text-align: center;
+}
+
+.dashboard-welcome h1 {
+    margin: 0 0 8px;
+    font-weight: normal;
+}
+
+.profile-section {
+    padding: 18px 0;
+    border-bottom: 2px solid #888;
+}
+
+.profile-section h2,
+.loans-section h2 {
+    text-align: center;
+    font-weight: normal;
+}
+
+.record-button {
+    display: inline-block;
+    padding: 5px 8px;
+    border: 1px solid #555;
+    background-color: white;
+    color: black;
+    font-family: inherit;
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.record-button:hover {
+    background-color: #dce8d7;
+}
+
+.profile-options {
+    margin: 18px auto 0;
+}
+
+.profile-options h3 {
+    font-weight: normal;
+}
+
+.profile-images {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.profile-image-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border: 2px solid transparent;
+    background: white;
+    color: #222;
+    font: inherit;
+    cursor: pointer;
+}
+
+.profile-image-choice[aria-pressed="true"] {
+    border-color: #4b6742;
+    background: #dce8d7;
+}
+
+.profile-image-choice img {
+    width: 76px;
+    height: 76px;
+    border: 1px solid #555;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.loans-section {
+    margin-top: 20px;
+    padding-top: 1px;
+    border-bottom: 2px solid #888;
+}
+
+#loan-count {
+    text-align: center;
+    font-size: 13px;
+    margin: 5px 0;
+}
+
+.loans-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 10px 0 20px;
+}
+
+.loan-card {
+    width: 240px;
+    max-width: 100%;
+    padding: 15px;
+    border: 1px solid #888;
+    background: white;
+    text-align: center;
+}
+
+.loan-card h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: normal;
+    overflow-wrap: anywhere;
+}
+
+.loan-card p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.loan-card .record-button {
+    margin: 2px;
+}
+
+.account-actions {
+    display: flex;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+#logout-button {
+    cursor: pointer;
+    font: inherit;
+}
+

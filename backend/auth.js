@@ -1,3 +1,48 @@
+const profileImages = [
+    { name: "Libbit Frog", image: "Libbit_Frog.png" },
+    { name: "Jumping Frog", image: "Frog_jumping.png" },
+    { name: "Frog and Toad", image: "frog_and_toad_are_friends.jpg" },
+    { name: "Spot", image: "wheres_spot.jpg" }
+];
+
+function profileImageKey(accountId) {
+    return `libbit.profile-image.${accountId}`;
+}
+
+function getProfileImage(accountId) {
+    const savedImage = localStorage.getItem(profileImageKey(accountId));
+    const profileImage = profileImages.find(
+        (option) => option.image === savedImage
+    );
+
+    return profileImage || profileImages[0];
+}
+
+function setProfileImage(accountId, image) {
+    const profileImage = profileImages.find(
+        (option) => option.image === image
+    );
+
+    if (!profileImage) {
+        throw new Error("Choose one of the available profile images.");
+    }
+
+    localStorage.setItem(profileImageKey(accountId), image);
+
+    const avatar = document.querySelector(
+        `header .profile-avatar[data-account-id="${accountId}"] img`
+    );
+    if (avatar) {
+        avatar.src = `/Photos/${encodeURIComponent(profileImage.image)}`;
+    }
+}
+
+window.LibbitProfile = {
+    images: profileImages,
+    getImage: getProfileImage,
+    setImage: setProfileImage
+};
+
 async function updateLoginControl() {
     const loginControl = document.querySelector("header .login");
 
@@ -14,6 +59,29 @@ async function updateLoginControl() {
     const session = await response.json();
 
     if (!session.authenticated) {
+        return;
+    }
+
+    if (session.account?.role === "patron") {
+        const image = getProfileImage(session.account.id);
+        const username = session.account.username || "Patron";
+        const avatar = document.createElement("img");
+        avatar.src = `/Photos/${encodeURIComponent(image.image)}`;
+        avatar.alt = "";
+
+        const dashboardName = document.createElement("span");
+        dashboardName.className = "profile-avatar-name";
+        dashboardName.textContent = `${username}`;
+
+        loginControl.replaceChildren(avatar, dashboardName);
+        loginControl.href = "/patron/index.html";
+        loginControl.classList.add("profile-avatar");
+        loginControl.dataset.accountId = String(session.account.id);
+        loginControl.setAttribute(
+            "aria-label",
+            `Open ${username}'s dashboard`
+        );
+        loginControl.title = `${username}'s dashboard`;
         return;
     }
 

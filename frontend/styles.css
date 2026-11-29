@@ -58,6 +58,36 @@ header {
     font-size: 13px;
 }
 
+.login.profile-avatar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    text-align: center;
+}
+
+.profile-avatar img {
+    display: block;
+    width: 58px;
+    height: 58px;
+    border: 2px solid #555;
+    border-radius: 50%;
+    background-color: #dce8d7;
+    object-fit: cover;
+}
+
+.profile-avatar-name {
+    max-width: 130px;
+    color: black;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
 
 /* Navigation */
 nav {
@@ -153,7 +183,6 @@ h2 {
 /* Placeholder book covers */
 .book-cover {
     width: 100%;
-    max-width: 1000px;
     aspect-ratio: 3 / 4;
     border: 1px solid #555;
     position: relative;
@@ -164,8 +193,16 @@ h2 {
 .book-cover img {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    border: 1px solid #555;
+}
+
+.book-cover.has-cover {
+    display: flex;
+    justify-content: center;
+    aspect-ratio: auto;
+    border: 0;
+    overflow: visible;
 }
 
 .book-cover.has-cover::before,
@@ -234,8 +271,8 @@ h2 {
 }
 
 .mini-book {
-    width: 35px;
-    height: 48px;
+    width: 87px;
+    height: 100px;
     border: 1px solid #555;
     position: relative;
     background-color: #f8f8f8;
@@ -244,7 +281,15 @@ h2 {
 }
 
 .mini-book:nth-child(even) {
-    height: 43px;
+    height: 95px;
+}
+
+.mini-book.has-cover {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 0;
+    background: none;
 }
 
 .mini-book::before,
@@ -359,10 +404,13 @@ footer {
 }
 
 .mini-book img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
     display: block;
+    border: 1px solid #555;
 }
 
 /* Hide the placeholder X once a real cover has loaded */
