@@ -57,6 +57,7 @@ CREATE TABLE mini_library_book (
     library_id INT NOT NULL,
     book_id INT NOT NULL,
     added_at DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    reading_status ENUM('to_be_read', 'read') NOT NULL DEFAULT 'to_be_read',
     PRIMARY KEY (library_id, book_id),
     FOREIGN KEY (library_id) REFERENCES mini_library(library_id) ON DELETE CASCADE,
     FOREIGN KEY (book_id) REFERENCES book(book_id) ON DELETE CASCADE

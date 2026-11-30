@@ -7,12 +7,14 @@ import {
     getMiniLibraries,
     getMiniLibrary,
     removeBookFromMiniLibrary,
-    updateMiniLibrary
+    updateMiniLibrary,
+    updateMiniLibraryBookStatus
 } from "../db/database.js";
 
 const router = express.Router();
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 500;
+const READING_STATUSES = new Set(["to_be_read", "read"]);
 
 // Mini-libraries belong to a logged-in patron.
 router.use((req, res, next) => {
@@ -248,6 +250,46 @@ router.delete("/:id/books/:bookId", async (req, res, next) => {
         res.json({
             success: true,
             message: "Book removed from your mini-library."
+        });
+    } catch (error) {
+        respondToError(error, res, next);
+    }
+});
+
+// Update a book's reading status in a patron's mini-library.
+router.put("/:id/books/:bookId/status", async (req, res, next) => {
+    const libraryId = readId(req.params.id, "mini-library", res);
+    if (libraryId === null) return;
+
+    const bookId = readId(req.params.bookId, "book", res);
+    if (bookId === null) return;
+
+    const readingStatus = req.body?.readingStatus;
+    if (!READING_STATUSES.has(readingStatus)) {
+        return res.status(400).json({
+            success: false,
+            message: "Reading status must be 'read' or 'to_be_read'."
+        });
+    }
+
+    try {
+        const updatedStatus = await updateMiniLibraryBookStatus(
+            req.session.account.id,
+            libraryId,
+            bookId,
+            readingStatus
+        );
+        if (updatedStatus === null) {
+            return res.status(404).json({
+                success: false,
+                message: "That book is not in this mini-library."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Reading status updated.",
+            readingStatus: updatedStatus
         });
     } catch (error) {
         respondToError(error, res, next);

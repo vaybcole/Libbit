@@ -435,7 +435,8 @@ async function fetchMiniLibraries(accountId, libraryId = null) {
     }
 
     const [books] = await pool.query(`
-        SELECT mlb.library_id, b.book_id, b.title, b.author, b.image_name
+        SELECT mlb.library_id, b.book_id, b.title, b.author, b.image_name,
+               mlb.reading_status
         FROM mini_library_book AS mlb
         JOIN book AS b ON b.book_id = mlb.book_id
         WHERE mlb.library_id IN (?)
@@ -452,7 +453,8 @@ async function fetchMiniLibraries(accountId, libraryId = null) {
                 id: book.book_id,
                 title: book.title,
                 author: book.author,
-                imageName: book.image_name
+                imageName: book.image_name,
+                readingStatus: book.reading_status
             }))
     }));
 }
@@ -554,6 +556,33 @@ export async function removeBookFromMiniLibrary(
     `, [libraryId, bookId]);
 
     return result.affectedRows > 0;
+}
+
+export async function updateMiniLibraryBookStatus(
+    accountId,
+    libraryId,
+    bookId,
+    readingStatus
+) {
+    const library = await getMiniLibrary(accountId, libraryId);
+    if (!library) {
+        throw statusError("Mini-Library could not be found.", 404);
+    }
+
+    if (!library.books.some((book) => book.id === bookId)) {
+        return null;
+    }
+
+    await pool.query(`
+        UPDATE mini_library_book AS mlb
+        JOIN mini_library AS ml ON ml.library_id = mlb.library_id
+        SET mlb.reading_status = ?
+        WHERE ml.account_id = ?
+          AND ml.library_id = ?
+          AND mlb.book_id = ?
+    `, [readingStatus, accountId, libraryId, bookId]);
+
+    return readingStatus;
 }
 
 export async function createSession(sessionTokenHash, accountId, expiresAt) {

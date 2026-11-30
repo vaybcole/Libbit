@@ -358,9 +358,41 @@
             const bookCard = createElement("div", "book-card");
             const bookInfo = createElement("div");
             const bookActions = createElement("div", "book-actions");
+            const readingStatus = book.readingStatus === "read"
+                ? "read"
+                : "to_be_read";
+            const statusButton = createElement(
+                "button",
+                "",
+                readingStatus === "read"
+                    ? "Mark as to-be-read"
+                    : "Mark as read"
+            );
             const removeButton = createElement("button", "", "Remove");
 
+            statusButton.type = "button";
             removeButton.type = "button";
+
+            statusButton.addEventListener("click", async function () {
+                statusButton.disabled = true;
+
+                try {
+                    await request(
+                        API + "/" + library.id + "/books/" + book.id +
+                            "/status",
+                        "PUT",
+                        {
+                            readingStatus: readingStatus === "read"
+                                ? "to_be_read"
+                                : "read"
+                        }
+                    );
+                    await displayLibraryBooks();
+                } catch (error) {
+                    alert(error.message);
+                    statusButton.disabled = false;
+                }
+            });
 
             removeButton.addEventListener("click", async function () {
                 const confirmDelete = confirm(
@@ -384,9 +416,15 @@
 
             bookInfo.append(
                 createElement("h3", "", book.title),
-                createElement("p", "", "By " + book.author)
+                createElement("p", "", "By " + book.author),
+                createElement(
+                    "p",
+                    "reading-status",
+                    "Status: " +
+                        (readingStatus === "read" ? "Read" : "To be read")
+                )
             );
-            bookActions.append(removeButton);
+            bookActions.append(statusButton, removeButton);
             bookCard.append(bookInfo, bookActions);
             booksContainer.append(bookCard);
         }

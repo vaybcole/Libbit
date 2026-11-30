@@ -73,6 +73,11 @@
     margin: 0;
 }
 
+.book-card .reading-status {
+    margin-top: 8px;
+    font-weight: bold;
+}
+
 /* Book buttons */
 .book-actions {
     display: flex;
