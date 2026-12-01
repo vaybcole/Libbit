@@ -10,6 +10,20 @@ import loansRouter from "./loans.js";
 import miniLibraryRouter from "./mini-library-api.js";
 
 const app = express();
+
+// Security headers (fixes OWASP ZAP alerts)
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader(
+        "Content-Security-Policy",
+        "default-src 'self'; frame-ancestors 'none'; form-action 'self'; " +
+        "base-uri 'self'; object-src 'none'"
+    );
+    next();
+});
+
 const PORT = Number(process.env.PORT || 3000);
 const sessionSecret = process.env.SESSION_SECRET ||
     randomBytes(32).toString("hex");
@@ -99,6 +113,12 @@ app.use("/api/login", loginRouter);
 app.use("/api/loans", loansRouter);
 app.use("/api/mini-libraries", miniLibraryRouter);
 app.use("/api/mini-library", miniLibraryRouter);
+
+// Custom 404 so Express's default page doesn't override our CSP
+app.use((req, res) => {
+    res.status(404).send("Not found");
+});
+
 app.use((error, req, res, next) => {
     console.error(error);
     res.status(500).json({
